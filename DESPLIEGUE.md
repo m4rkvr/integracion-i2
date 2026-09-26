@@ -22,6 +22,13 @@ git push -u origin main
 
 ## 2. Conectar Cloudflare (en el navegador: es OAuth)
 
+> **Ojo: Pages, no Workers.** El panel nuevo empuja a crear un *Worker*. Si
+> el log del build dice `Executing user deploy command: npx wrangler deploy`
+> y la URL acaba en `.workers.dev`, se creó un Worker. La primera vez que
+> pasó, ese Worker publicó la raíz del repo **con `.git/` dentro** (el repo
+> privado, descargable). Desde entonces `wrangler.jsonc` limita un Worker a
+> `dist/`, pero lo correcto es borrar el Worker y crear un proyecto de Pages.
+
 1. <https://dash.cloudflare.com/> → **Workers & Pages** → **Create** →
    pestaña **Pages** → **Connect to Git**.
 2. **Connect GitHub** → *Only select repositories* → `integracion-i2`.
