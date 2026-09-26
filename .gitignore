@@ -15,3 +15,6 @@ dist/
 
 # Los PDF del libro y del curso no se suben (viven en ../i2/)
 *.pdf
+
+# El binario de la herramienta de captura
+pruebas/captura
