@@ -1,0 +1,57 @@
+# Publicar en Cloudflare Pages
+
+Igual que `casino-medida` (ver su `DESPLIEGUE.md` para el detalle), pero con
+repo y proyecto propios.
+
+## Qué es, técnicamente
+
+HTML + CSS + JS estáticos. Sin build, sin backend, sin base de datos, sin
+cuentas, sin datos de usuario. ~2,3 MB, casi todo MathJax. Las rutas son de
+*hash* (`#/materia/1-5`), así que **no hacen falta reglas de reescritura**.
+
+`build.sh` copia a `dist/` solo `index.html css js content vendor _headers`
+y **falla** si se cuela algo del arnés (`pruebas/`, `*.py`, `*.command`). El
+repo puede ser privado; el sitio es público.
+
+## 1. Repositorio en GitHub (privado)
+
+```bash
+gh repo create integracion-i2 --private --source=. --remote=origin
+git push -u origin main
+```
+
+## 2. Conectar Cloudflare (en el navegador: es OAuth)
+
+1. <https://dash.cloudflare.com/> → **Workers & Pages** → **Create** →
+   pestaña **Pages** → **Connect to Git**.
+2. **Connect GitHub** → *Only select repositories* → `integracion-i2`.
+3. Configuración del build:
+
+| Campo | Valor |
+|---|---|
+| Project name | `integracion-i2` (sale en la URL) |
+| Production branch | `main` |
+| Framework preset | **None** |
+| Build command | `bash build.sh` |
+| Build output directory | `dist` |
+
+4. **Save and Deploy**. La URL queda en `https://integracion-i2.pages.dev`.
+
+## 3. Actualizar
+
+```bash
+./pruebas/probar.command    # las tres suites en verde
+bash build.sh               # dist/ sale bien
+git add -A && git commit -m "…" && git push
+```
+
+Cloudflare redespliega solo con cada push a `main`.
+
+## Dos trampas al comprobar el sitio publicado
+
+- **Mira el contenido, no el código de estado.** Cloudflare sirve
+  `index.html` para cualquier ruta que no existe: un `200` en
+  `/pruebas/motor.py` no significa que esté publicado. Si el cuerpo es igual
+  al de `/`, el archivo no está.
+- **Usa `curl`, no `urllib`.** Cloudflare responde **403** al User-Agent por
+  defecto de Python. No es un fallo del sitio.

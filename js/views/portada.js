@@ -1,0 +1,56 @@
+/* ============================================================
+   views/portada.js — la tapa: un póster con dos puertas
+
+   No es una tercera sección: no enseña nada que no esté detrás de las
+   dos puertas. Es el único sitio donde el adorno manda (planeta, texto
+   vertical, código de barras); dentro de la materia se lee.
+   ============================================================ */
+
+import { SECCIONES, PARTES, REFS } from '../../content/index.js';
+import { EJERCICIOS } from '../../content/ejercicios.js';
+import { TEMAS, CURSO } from '../../content/temario.js';
+import { dibujo } from './dibujos.js';
+
+export function vistaPortada(host) {
+  const resultados = [...REFS.values()].filter(e => e.bloque.t === 'thm' && e.bloque.num).length;
+
+  host.innerHTML = `
+  <div class="po">
+    <div class="po-izq">
+      <div class="etq">${CURSO.sigla} · ${CURSO.nombre}</div>
+      <h1 class="po-titulo">Integral</h1>
+      <div class="po-destellos" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
+      <p class="po-bajada">Interrogación 2. El <b>Capítulo 2 de Stein–Shakarchi</b> en español —de las funciones simples a la inversión de Fourier— y los <b>${EJERCICIOS.length} ejercicios</b> del temario.</p>
+      <figure class="po-panel">
+        ${dibujo('embudo')}
+        <figcaption class="po-panel-pie"><span>Cap. 2</span><span>Integration theory</span></figcaption>
+      </figure>
+      <div class="po-barras" aria-hidden="true"><i></i><span>I—2 · ${SECCIONES.length} secciones · ${resultados} resultados</span></div>
+    </div>
+
+    <div class="po-der">
+      <div class="po-cielo" aria-hidden="true">
+        <div class="po-eje"></div>
+        <div class="po-planeta"></div>
+        <div class="po-anillo"></div>
+        <div class="po-fecha">Cap.&nbsp;02<br>&nbsp;/pp.&nbsp;49—97</div>
+        <div class="po-vertical"><span>Lebesgue</span><span>Fatou</span><span>Fubini</span><span>Fourier</span></div>
+      </div>
+
+      <nav class="po-puertas" aria-label="Secciones">
+        <a class="po-puerta" href="#/materia">
+          <span class="etq">01 / Materia</span>
+          <span class="po-puerta-tit">Materia</span>
+          <span class="po-puerta-sub">${PARTES.length} partes · ${resultados} resultados numerados, con sus demostraciones.</span>
+          <span class="po-puerta-flecha">Leer →</span>
+        </a>
+        <a class="po-puerta" href="#/ejercicios">
+          <span class="etq">02 / Ejercicios</span>
+          <span class="po-puerta-tit">Ejercicios</span>
+          <span class="po-puerta-sub">Temario (I)–(${TEMAS[TEMAS.length - 1].id}) y los ${EJERCICIOS.length} enunciados de práctica.</span>
+          <span class="po-puerta-flecha">Practicar →</span>
+        </a>
+      </nav>
+    </div>
+  </div>`;
+}
