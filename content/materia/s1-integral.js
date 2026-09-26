@@ -12,6 +12,7 @@ const r = String.raw;
 export default {
   id: 's1',
   num: '1',
+  corto: 'Lebesgue',
   titulo: 'La integral de Lebesgue',
   bajada: 'Propiedades básicas y teoremas de convergencia',
   temas: ['I', 'II'],
@@ -23,6 +24,7 @@ export default {
   {
     id: '1-1',
     num: '1.1',
+    corto: 'Simples',
     titulo: 'Etapa 1: funciones simples',
     resumen: r`La forma canónica, la integral de una simple y sus cinco propiedades.`,
     bloques: [
@@ -80,6 +82,7 @@ Si $E$ es medible de medida finita, $\varphi\chi_E$ también es simple y se defi
   {
     id: '1-2',
     num: '1.2',
+    corto: 'Acotadas',
     titulo: 'Etapa 2: acotadas con soporte de medida finita',
     resumen: r`El lema que define la integral por aproximación, y el teorema de convergencia acotada.`,
     bloques: [
@@ -160,6 +163,7 @@ Como $\varepsilon$ es arbitrario, se concluye.`
   {
     id: '1-3',
     num: '1.3',
+    corto: 'Riemann',
     titulo: 'Riemann y Lebesgue',
     resumen: r`Toda función Riemann integrable es Lebesgue integrable, con la misma integral.`,
     bloques: [
@@ -200,6 +204,7 @@ $f$ es Riemann integrable si y solo si ambas coinciden. La demostración del Teo
   {
     id: '1-4',
     num: '1.4',
+    corto: 'No negativas',
     titulo: 'Etapa 3: funciones no negativas',
     resumen: r`La integral como supremo, Fatou, convergencia monótona y series.`,
     bloques: [
@@ -308,6 +313,7 @@ Por invariancia bajo dilataciones, además, $\int_{|x|\ge\varepsilon}\frac{dx}{|
   {
     id: '1-5',
     num: '1.5',
+    corto: 'Caso general',
     titulo: 'Etapa 4: el caso general',
     resumen: r`Integrables con signo, continuidad absoluta, convergencia dominada y funciones complejas.`,
     bloques: [

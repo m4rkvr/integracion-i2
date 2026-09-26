@@ -1,108 +1,17 @@
 /* ============================================================
    views/materia.js — el índice del capítulo y el lector de partes
 
-   Adaptado de casino-medida/js/views/page.js: mismos tipos de bloque,
-   otra piel. La diferencia de fondo es que aquí se separa a la vista lo
-   que dice el libro de lo que añadimos nosotros: `idea`, `trampa` y los
-   bloques `nota` salen siempre como «Nota de estudio», en azul, para que
-   nadie los cite en una prueba creyendo que son de Stein–Shakarchi.
+   Adaptado de casino-medida/js/views/page.js. Cómo se pinta cada bloque
+   (y la separación libro / «Nota de estudio») vive en views/bloques.js,
+   que comparte con la versión Duna.
    ============================================================ */
 
 import { md, mdInline, tipografiar } from '../math.js';
 import { SECCIONES, PARTES, parte, KINDS, etiquetaCorta } from '../../content/index.js';
 import { EJERCICIOS } from '../../content/ejercicios.js';
-import { noEncontrado, chipsMateria, resaltar } from './comun.js';
+import { noEncontrado, resaltar } from './comun.js';
+import { bloqueHTML } from './bloques.js';
 import { dibujo } from './dibujos.js';
-
-const TONOS = {
-  idea:    'Idea',
-  trampa:  'Dónde se falla',
-  metodo:  'Método'
-};
-
-function notaEstudio(tono, titulo, cuerpoHTML) {
-  return `<aside class="b-estudio tono-${tono}">
-    <div class="b-estudio-cab"><span class="etq">Nota de estudio · ${TONOS[tono] || 'Idea'}</span></div>
-    ${titulo ? `<div class="b-estudio-tit">${mdInline(titulo)}</div>` : ''}
-    <div class="b-estudio-cuerpo">${cuerpoHTML}</div>
-  </aside>`;
-}
-
-function tablaHTML(b) {
-  return `<div class="b-tabla-wrap">
-    <table class="b-tabla">
-      <thead><tr>${b.cols.map(c => `<th>${mdInline(c)}</th>`).join('')}</tr></thead>
-      <tbody>${b.filas.map(f => `<tr>${f.map(c => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table>
-  </div>`;
-}
-
-/* ------------------------------------------------------------ bloques */
-
-export function bloqueHTML(b) {
-  switch (b.t) {
-
-    case 'h':
-      return `<h2 class="b-h2"><span class="b-h2-destello" aria-hidden="true">✦</span>${mdInline(b.txt)}</h2>`;
-
-    case 'p':
-      return `<div class="b-p">${md(b.md)}</div>`;
-
-    case 'quote':
-      return `<blockquote class="b-cita">
-        ${md(b.md)}
-        ${b.autor ? `<cite>— ${mdInline(b.autor)}</cite>` : ''}
-      </blockquote>`;
-
-    case 'def':
-      return `<article class="b-def" id="${b.id}">
-        <header class="b-cab">
-          <a class="etq b-tag" href="#/ref/${b.id}">Definición</a>
-          <h3 class="b-nombre">${mdInline(b.nombre)}</h3>
-        </header>
-        <div class="b-cuerpo">${md(b.md)}</div>
-      </article>`;
-
-    case 'thm': {
-      const k = KINDS[b.kind] || KINDS.teorema;
-      const tag = `${k.et}${b.num ? ' ' + b.num : ''}`;
-      return `<article class="b-thm esquinas k-${b.kind}" id="${b.id}">
-        <header class="b-cab">
-          <a class="etq b-tag" href="#/ref/${b.id}">${tag}</a>
-          ${b.nombre ? `<h3 class="b-nombre">${mdInline(b.nombre)}</h3>` : ''}
-        </header>
-        <div class="b-cuerpo">${md(b.enunciado)}</div>
-        ${b.demo && b.demo.length ? `
-        <details class="b-demo">
-          <summary><span class="b-demo-flecha" aria-hidden="true">▸</span><span class="etq">Demostración</span>
-            <span class="b-demo-n">${b.demo.length} ${b.demo.length === 1 ? 'paso' : 'pasos'}</span></summary>
-          <ol class="b-demo-pasos">${b.demo.map(p => `<li>${md(p)}</li>`).join('')}</ol>
-        </details>` : ''}
-        ${b.idea ? notaEstudio('idea', '', md(b.idea)) : ''}
-        ${b.trampa ? notaEstudio('trampa', '', md(b.trampa)) : ''}
-        ${b.usa && b.usa.length ? `<footer class="b-usa"><span class="etq">Se apoya en</span>${chipsMateria(b.usa)}</footer>` : ''}
-      </article>`;
-    }
-
-    case 'ejemplo':
-      return `<article class="b-ejemplo" ${b.id ? `id="${b.id}"` : ''}>
-        <header class="b-cab">
-          <span class="etq b-tag">Ejemplo</span>
-          <h3 class="b-nombre">${mdInline(b.titulo)}</h3>
-        </header>
-        <div class="b-cuerpo">${md(b.md)}</div>
-      </article>`;
-
-    case 'nota':
-      return notaEstudio(b.tono, b.titulo, md(b.md));
-
-    case 'tabla':
-      return b.estudio ? notaEstudio('metodo', b.titulo || '', tablaHTML(b)) : tablaHTML(b);
-
-    default:
-      return '';
-  }
-}
 
 /* ------------------------------------------------------------ índice */
 

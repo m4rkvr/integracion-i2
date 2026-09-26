@@ -114,6 +114,7 @@ kbd {
 .hud-marca { display: flex; align-items: center; gap: 12px; color: var(--crema); }
 .hud-marca:hover { color: var(--crema); }
 .hud-marca-sig {
+  flex: none; white-space: nowrap;
   font-family: var(--f-display);
   font-size: 20px; line-height: 1;
   color: var(--tinta); background: var(--naranja);
@@ -136,6 +137,14 @@ kbd {
 }
 .hud-pestanas a:hover { color: var(--crema); }
 .hud-pestanas a.activa { color: var(--naranja); border-color: var(--linea); }
+
+.hud-duna {
+  flex: none; white-space: nowrap;
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--tinta); background: var(--naranja);
+  padding: 8px 12px;
+}
+.hud-duna:hover { color: var(--tinta); background: var(--ambar); }
 
 /* ------------------------------------------------------------ esqueleto */
 
@@ -412,6 +421,7 @@ body.en-portada #view { padding: 0; }
   #hud { padding: 0 16px; gap: 10px; }
   .hud-marca-txt { display: none; }
   .hud-pestanas a { padding: 7px 9px; letter-spacing: .1em; font-size: 11px; }
+  .hud-duna { padding: 7px 8px; letter-spacing: .08em; font-size: 11px; }
 
   #sidebar {
     position: fixed; z-index: 45; top: var(--hud-alto); left: 0; bottom: 0;

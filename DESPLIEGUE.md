@@ -42,7 +42,9 @@ git push -u origin main
 | Build command | `bash build.sh` |
 | Build output directory | `dist` |
 
-4. **Save and Deploy**. La URL queda en `https://integracion-i2.pages.dev`.
+4. **Save and Deploy**. La URL queda en `https://integracion-i2.pages.dev`, y la
+   versión Duna en `https://integracion-i2.pages.dev/duna/` (va en el mismo
+   `dist/`: no hay que configurar nada más).
 
 ## 3. Actualizar
 

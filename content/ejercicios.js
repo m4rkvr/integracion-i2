@@ -108,7 +108,7 @@ $$\int_{\R^{d_1}\times\R^{d_2}}f(x)g(y)\,dx\,dy = \int_{\R^{d_1}}f(x)\,dx\int_{\
     md: r`Ya vimos (Ejercicio 8 del Cap. 1) que si $E$ es un conjunto medible de $\R^d$ y $L$ es una transformación lineal de $\R^d$ en $\R^d$, entonces $L(E)$ también es medible, y si $E$ tiene medida $0$, también la tiene $L(E)$. El enunciado cuantitativo es
 $$m(L(E)) = |\det(L)|\,m(E).$$
 Como caso particular, la medida de Lebesgue es invariante por rotaciones (para este caso vea también el Ejercicio 26 del capítulo siguiente). La identidad anterior se puede probar con el teorema de Fubini como sigue.
-- **(a)** Considere primero el caso $d = 2$ y $L$ una transformación «estrictamente» triangular superior: $x' = x + ay$, $y' = y$. Entonces $\chi_{L(E)}(x,y) = \chi_E(L^{-1}(x,y)) = \chi_E(x - ay, y)$. Por tanto $$m(L(E)) = \int_{\R}\Big(\int_{\R}\chi_E(x - ay, y)\,dx\Big)dy = \int_{\R}\Big(\int_{\R}\chi_E(x,y)\,dx\Big)dy = m(E),$$ por la invariancia de la medida bajo traslaciones.
+- **(a)** Considere primero el caso $d = 2$ y $L$ una transformación «estrictamente» triangular superior: $x' = x + ay$, $y' = y$. Entonces $$\chi_{L(E)}(x,y) = \chi_E(L^{-1}(x,y)) = \chi_E(x - ay, y).$$ Por tanto $$m(L(E)) = \int_{\R}\Big(\int_{\R}\chi_E(x - ay, y)\,dx\Big)dy = \int_{\R}\Big(\int_{\R}\chi_E(x,y)\,dx\Big)dy = m(E),$$ por la invariancia de la medida bajo traslaciones.
 - **(b)** Análogamente, $m(L(E)) = m(E)$ si $L$ es estrictamente triangular inferior. En general, se puede escribir $L = L_1\Delta L_2$, donde los $L_j$ son estrictamente triangulares (superior e inferior) y $\Delta$ es diagonal. Así, $m(L(E)) = |\det(L)|\,m(E)$, si se usa el Ejercicio 7 del Cap. 1.`,
     usa: ['cor-3.3', 'teo-3.2', 'obs-invariancia'] },
 
@@ -122,7 +122,7 @@ $$\int_{\R^d}fg\,dx = \int_{[0,\infty)^2}m(F_t\cap G_s)\,dt\,ds.$$`,
     md: r`Pruebe que si $f\in L^1(\R^d)$ y
 $$\hat f(\xi) = \int_{\R^d}f(x)\,e^{-2\pi ix\cdot\xi}\,dx,$$
 entonces $\hat f(\xi)\to0$ cuando $|\xi|\to\infty$. (Este es el **lema de Riemann–Lebesgue**.)`,
-    pista: r`Escriba $\hat f(\xi) = \frac12\int_{\R^d}\big[f(x) - f(x - \xi')\big]e^{-2\pi ix\cdot\xi}\,dx$, donde $\xi' = \frac12\frac{\xi}{|\xi|^2}$, y use la Proposición 2.5.`,
+    pista: r`Escriba $$\hat f(\xi) = \frac12\int_{\R^d}\big[f(x) - f(x - \xi')\big]e^{-2\pi ix\cdot\xi}\,dx,$$ donde $\xi' = \frac12\frac{\xi}{|\xi|^2}$, y use la Proposición 2.5.`,
     usa: ['prop-2.5', 'prop-4.1', 'obs-invariancia'] }
 ];
 

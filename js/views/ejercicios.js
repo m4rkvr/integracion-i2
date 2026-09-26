@@ -11,7 +11,8 @@ import { md, mdInline, tipografiar } from '../math.js';
 import { TEMAS, CURSO } from '../../content/temario.js';
 import { EJERCICIOS } from '../../content/ejercicios.js';
 import { parte } from '../../content/index.js';
-import { chipsMateria, resaltar } from './comun.js';
+import { resaltar } from './comun.js';
+import { chipsMateria } from './bloques.js';
 
 const dos = n => String(n).padStart(2, '0');
 

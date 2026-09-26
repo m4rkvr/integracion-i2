@@ -7,10 +7,17 @@ arquitectura, otra piel (póster retro-espacial en naranja) y solo dos
 secciones.
 
 ```
-./start.command              # sirve en localhost y abre el navegador
-./pruebas/probar.command     # las tres suites, en JavaScriptCore
+./start.command              # sirve en localhost y abre el navegador (Duna: /duna/)
+./pruebas/probar.command     # las seis suites, en JavaScriptCore
 bash build.sh                # deja en dist/ exactamente lo que se publica
 ```
+
+Hay **dos versiones** del mismo contenido, con los mismos hashes (el enlace
+«Duna ✦» / «Clásica» de cada barra lleva al mismo sitio en la otra):
+
+- **la clásica** (`/`): póster naranja, barra lateral y columna de lectura;
+- **Duna** (`/duna/`): la misma materia como una travesía por el desierto,
+  con arena animada, transiciones y sonido ambiente. Ver más abajo.
 
 Hace falta servirla por HTTP: con `file://` los módulos ES fallan por CORS.
 
@@ -78,3 +85,66 @@ Las tres se han saboteado a propósito una vez para comprobar que fallan.
 `js/app.js`: no hay una lista a mano que actualizar.
 
 Publicar: ver `DESPLIEGUE.md`.
+
+
+---
+
+## La versión Duna (`/duna/`)
+
+La misma materia y los mismos ejercicios —lee `content/` tal cual, y pinta
+cada bloque con `js/views/bloques.js`, el mismo HTML que la clásica— en un
+desierto vivo:
+
+| Pantalla | Hash | |
+|---|---|---|
+| Portada | `#/` | El planeta de arena y «INTEGRAL» formándose con granos; **Entrar ♪** arranca el sonido |
+| La travesía | `#/materia` | El mapa: 13 hitos sobre una ruta de caravana y los 5 campamentos (temas) junto a las etapas que piden sus ejercicios |
+| Una etapa | `#/materia/1-5` | Riel con scroll-spy · bloques que emergen · demostraciones paso a paso · columna de contexto · enunciados flotantes |
+| Los campamentos | `#/ejercicios[/II]` | Pestañas por tema; los chips de materia abren el teorema en un cajón lateral |
+
+**El mundo** (`duna/js/escena/`): un `<canvas>` de fondo con cielo, lunas,
+planeta (textura de bandas generada una vez, proyección precalculada), cuatro
+franjas de dunas con sombra en la cara de avalancha y 1200 granos. Cada
+pantalla pide un modo y la escena **interpola** hacia él: la cámara se mueve
+sobre el mismo desierto. Reglas de `casino-medida/js/viz/lienzo.js`: primer
+fotograma síncrono, vectores de longitud fija, nada de `performance.now()`.
+
+**Un solo viento** (`duna/js/viento.js`): la arena que se ve y el viento que
+se oye leen la misma `intensidad(t)`. La ráfaga que suena es la que se ve.
+
+**Transiciones** (`duna/js/transiciones.js`): tormenta de polvo entre
+secciones (con gusano al entrar), viaje entre etapas y metamorfosis
+mapa→etapa con la API de View Transitions (sin ella, tormenta ligera),
+fundido con movimiento reducido. Dos invariantes que prueban las suites:
+la vista nueva se pinta **una sola vez** y al terminar **nada atrapa clics**.
+Un vigía con `setTimeout` remata cualquier transición atascada.
+
+**Sonido** (`duna/js/sonido/`), todo sintetizado: viento, dron grave en Re con
+formantes, arena, golpeadores lejanos cada 1–2 min, gusano al entrar; la
+interfaz toca en **Re frigio dominante**. Tres buses, reverb con impulso
+sintético, limitador, límite de voces. Nada suena antes del primer gesto.
+Niveles medidos con `OfflineAudioContext` (ver `duna/js/sonido/medir.js`).
+
+**Calma** (botón del HUD) y `prefers-reduced-motion`: escena estática,
+fundidos cortos, sin temblores.
+
+**Depurar y fotografiar**: con `?depurar` en la URL se expone
+`window.__duna` (`avanzar(ms)`, `tormenta(p, dir)`, `estado()`,
+`medirSonido(seg)`). `pruebas/captura.swift` saca capturas reales con WebKit:
+
+```
+swiftc -O pruebas/captura.swift -o pruebas/captura
+pruebas/captura "http://127.0.0.1:8790/duna/?depurar#/materia" mapa.png 1440 900 3 0 \
+  "document.documentElement.classList.add('calma'); __duna.avanzar(2500); return 1;" anim
+```
+
+En una ventana fuera de pantalla WebKit no avanza transiciones ni animaciones
+CSS (y frena requestAnimationFrame): por eso la clase `calma` para ver los
+estados finales, y `__duna.avanzar` para mover la escena.
+
+**Pruebas de Duna**: `probar_duna_vistas.py` (arranca la app y recorre las
+95 rutas con sus transiciones), `probar_duna_escena.py` (lo que se DIBUJA:
+granos repartidos, planeta con bandas y sin costura, la tormenta tapa todo
+solo en el pico, el mapa sin solapes ni etiquetas sobre la ruta a 390–1920
+px) y `probar_duna_sonido.py` (el grafo de audio con un AudioContext falso).
+Las tres se sabotearon a propósito y fallan cuando deben.

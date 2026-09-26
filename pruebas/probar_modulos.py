@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """Comprobaciones estáticas: lo que se ve leyendo los archivos, sin ejecutar.
 
+Para las DOS apps (la clásica, `index.html` + `js/app.js`, y la de Duna,
+`duna/index.html` + `duna/js/app.js`):
+
   1. Ningún módulo guarda nada: ni localStorage, ni sessionStorage, ni
      cookies, ni IndexedDB. Es una promesa de la página (ver README).
-  2. Todo import con nombre existe como export en el módulo de destino.
+  2. Todo import con nombre existe como export en el módulo de destino, y
+     ningún módulo exporta un `let` (el enlazador de las pruebas copia el
+     valor al cargar: un `let` exportado que luego cambia mentiría).
   3. En content/ no hay `${`: los textos son String.raw sin interpolación, y
      un `${` ahí se comería un trozo de fórmula sin avisar.
-  4. Toda clase que pinta el JS tiene al menos una regla en el CSS. Las que
-     se construyen con `${…}` (k-${b.kind}) se comprueban por prefijo.
-  5. Todo lo que enlazan index.html y el CSS (hojas, scripts, fuentes)
-     existe en disco — si no, en local se nota tarde y en Cloudflare nunca.
+  4. Toda clase que pinta el JS ALCANZABLE desde cada app tiene al menos una
+     regla en el CSS de ESA app (Duna re-viste los bloques de
+     js/views/bloques.js: sus clases tienen que existir en duna/css). Las
+     que se construyen con `${…}` (k-${b.kind}) se comprueban por prefijo.
+  5. Todo lo que enlazan los dos index.html y cada hoja (url(), fuentes)
+     existe en disco, resuelto desde el sitio de cada archivo.
+  6. El bloque de macros de MathJax es IDÉNTICO en los dos index.html:
+     pintan el mismo contenido.
 
     python3 pruebas/probar_modulos.py
 """
@@ -18,6 +27,8 @@ import os, re, sys, glob
 
 SP = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(SP)
+sys.path.insert(0, SP)
+import motor
 
 
 def leer(p):
@@ -28,8 +39,11 @@ def archivos(patron):
     return sorted(os.path.relpath(p, RAIZ) for p in glob.glob(os.path.join(RAIZ, patron), recursive=True))
 
 
-JS = archivos('js/**/*.js') + archivos('content/**/*.js')
-CSS = archivos('css/*.css')
+APPS = [
+    {'nombre': 'clásica', 'html': 'index.html', 'entrada': 'js/app.js', 'css': archivos('css/*.css')},
+    {'nombre': 'duna', 'html': 'duna/index.html', 'entrada': 'duna/js/app.js', 'css': archivos('duna/css/*.css')},
+]
+JS = sorted(set(archivos('js/**/*.js') + archivos('content/**/*.js') + archivos('duna/js/**/*.js')))
 fallos = []
 
 # 1 ---------------------------------------------------------------- nada se guarda
@@ -38,18 +52,21 @@ for f in JS:
         if prohibido in leer(f):
             fallos.append(f'{f}: usa {prohibido}')
 
-# 2 ---------------------------------------------------------------- imports
+# 2 ---------------------------------------------------------------- imports y exports
 IMPORT = re.compile(r"""^\s*import\s+(?P<que>[^;]*?)\s+from\s*['"](?P<de>[^'"]+)['"]""", re.M | re.S)
 EXPORTA = re.compile(r"^\s*export\s+(?:const|let|var|function|async function|class)\s+([A-Za-z_$][\w$]*)", re.M)
 for f in JS:
-    for m in IMPORT.finditer(leer(f)):
+    src = leer(f)
+    if re.search(r'^\s*export\s+let\s', src, re.M):
+        fallos.append(f'{f}: exporta un `let` (usa una función que lo devuelva)')
+    for m in IMPORT.finditer(src):
         destino = os.path.normpath(os.path.join(os.path.dirname(f), m.group('de')))
         if not os.path.exists(os.path.join(RAIZ, destino)):
             fallos.append(f'{f}: importa {m.group("de")}, que no existe')
             continue
-        src = leer(destino)
-        exports = set(EXPORTA.findall(src))
-        tiene_default = re.search(r'^\s*export\s+default\s', src, re.M)
+        dsrc = leer(destino)
+        exports = set(EXPORTA.findall(dsrc))
+        tiene_default = re.search(r'^\s*export\s+default\s', dsrc, re.M)
         que = m.group('que')
         suelto = que.split('{')[0].strip().rstrip(',').strip()
         if suelto and not suelto.startswith('*') and not tiene_default:
@@ -68,44 +85,66 @@ for f in archivos('content/**/*.js'):
         if '${' in linea:
             fallos.append(f'{f}:{i}: "${{" dentro de un texto — se interpolaría')
 
-# 4 ---------------------------------------------------------------- clases con CSS
-reglas = '\n'.join(leer(c) for c in CSS)
-clases_css = set(re.findall(r'\.([A-Za-z_][\w-]*)', re.sub(r'/\*[\s\S]*?\*/', '', reglas)))
-usadas = {}
-for f in archivos('js/**/*.js') + ['index.html']:
-    src = leer(f)
+
+# 4 ---------------------------------------------------------------- clases con CSS, por app
+def clases_de(archivo):
+    src = leer(archivo)
+    usadas = []
     for attr in re.findall(r'class="([^"]*)"', src):
-        # Quitar las interpolaciones que añaden clases opcionales enteras…
-        limpio = re.sub(r'\$\{[^}]*\?\s*\'\s*([\w-]+)\'\s*:\s*\'\'\s*\}', r' \1', attr)
-        for tok in limpio.split():
-            usadas.setdefault(tok, f)
-    for tok in re.findall(r"classList\.(?:add|remove|toggle)\('([\w-]+)'", src):
-        usadas.setdefault(tok, f)
-# Clases que no llevan estilo a propósito (ganchos para el JS).
-SIN_ESTILO = set()
-for tok, f in sorted(usadas.items()):
-    if '${' in tok:
-        prefijo = tok.split('${')[0]
-        if prefijo and not any(c.startswith(prefijo) for c in clases_css):
-            fallos.append(f'{f}: la clase dinámica "{tok}" no tiene ninguna regla con el prefijo "{prefijo}"')
-        continue
-    if tok not in clases_css and tok not in SIN_ESTILO:
-        fallos.append(f'{f}: la clase "{tok}" no tiene CSS')
+        limpio = re.sub(r"\$\{[^}]*\?\s*'\s*([\w-]+)'\s*:\s*''\s*\}", r' \1', attr)
+        usadas += limpio.split()
+    usadas += re.findall(r"classList\.(?:add|remove|toggle|contains)\('([\w-]+)'", src)
+    usadas += [c for v in re.findall(r"\.className\s*=\s*'([^']+)'", src) for c in v.split()]
+    return usadas
+
+
+for app in APPS:
+    reglas = '\n'.join(leer(c) for c in app['css'])
+    clases_css = set(re.findall(r'\.([A-Za-z_][\w-]*)', re.sub(r'/\*[\s\S]*?\*/', '', reglas)))
+    modulos = [m for m in motor.orden(app['entrada']) if m.endswith('.js') and not m.startswith('content/')]
+    vistas = {}
+    for f in modulos + [app['html']]:
+        for tok in clases_de(f):
+            vistas.setdefault(tok, f)
+    for tok, f in sorted(vistas.items()):
+        if '${' in tok:
+            prefijo = tok.split('${')[0]
+            if prefijo and not any(c.startswith(prefijo) for c in clases_css):
+                fallos.append(f'[{app["nombre"]}] {f}: la clase dinámica "{tok}" no tiene reglas con el prefijo "{prefijo}"')
+            continue
+        if tok not in clases_css:
+            fallos.append(f'[{app["nombre"]}] {f}: la clase "{tok}" no tiene CSS en {os.path.dirname(app["css"][0])}/')
+    app['n_clases'] = len(vistas)
+    app['n_modulos'] = len(modulos)
 
 # 5 ---------------------------------------------------------------- lo enlazado existe
-html = leer('index.html')
-for ref in re.findall(r'(?:href|src)="([^"#]+)"', html):
-    if re.match(r'^[a-z]+:', ref):
-        continue                        # data:, https:
+for app in APPS:
+    html = leer(app['html'])
+    base = os.path.dirname(app['html'])
+    for ref in re.findall(r'(?:href|src)="([^"#]+)"', html):
+        if re.match(r'^[a-z]+:', ref) or ref.startswith('../#') or ref == '../':
+            continue                    # data:, https:, y el enlace a la otra versión
+        if not os.path.exists(os.path.normpath(os.path.join(RAIZ, base, ref))):
+            fallos.append(f'{app["html"]} enlaza {ref}, que no existe')
+    for c in app['css']:
+        for ref in re.findall(r'url\((?![\'"]?data:)([^)]+)\)', leer(c)):
+            ref = ref.strip('\'"')
+            if ref.startswith('%23') or ref.startswith('#'):
+                continue                # url(#filtro) dentro de un SVG en data URI
+            if not os.path.exists(os.path.normpath(os.path.join(RAIZ, os.path.dirname(c), ref))):
+                fallos.append(f'{c} carga {ref}, que no existe')
 
-    if not os.path.exists(os.path.join(RAIZ, ref)):
-        fallos.append(f'index.html enlaza {ref}, que no existe')
-for c in CSS:
-    for ref in re.findall(r'url\((\.\./[^)]+)\)', leer(c)):
-        if not os.path.exists(os.path.normpath(os.path.join(RAIZ, 'css', ref))):
-            fallos.append(f'{c} carga {ref}, que no existe')
+# 6 ---------------------------------------------------------------- macros idénticas
+def macros(p):
+    m = re.search(r'macros:\s*\{([\s\S]*?)\n\s*\}', leer(p))
+    return re.sub(r'\s+', '', m.group(1)) if m else None
 
-print(f'módulos: {len(JS)} módulos, {len(usadas)} clases, {len(CSS)} hojas')
+
+if macros(APPS[0]['html']) is None or macros(APPS[0]['html']) != macros(APPS[1]['html']):
+    fallos.append('las macros de MathJax de index.html y duna/index.html no coinciden')
+
+for app in APPS:
+    print(f'módulos [{app["nombre"]}]: {app["n_modulos"]} módulos, {app["n_clases"]} clases, {len(app["css"])} hojas')
 for f in fallos:
     print('  FALLO', f)
 print('OK' if not fallos else f'{len(fallos)} FALLOS')

@@ -180,18 +180,23 @@ var CSS = { escape: function (s) { return String(s); } };
 """
 
 
-def bundle(sonda, globales):
-    """`globales`: {ruta: [nombres]} que la sonda necesita ver sueltos."""
-    partes = [ENTORNO] + [envolver(r) for r in orden()]
+def bundle(sonda, globales, entrada=ENTRADA, entorno=''):
+    """`globales`: {ruta: [nombres]} que la sonda necesita ver sueltos.
+    `entrada`: el módulo desde el que se sigue el grafo de imports (la app
+    clásica es `js/app.js`; la de Duna, `duna/js/app.js`).
+    `entorno`: JS que se ejecuta DESPUÉS del DOM de mentira y ANTES de los
+    módulos — para ampliar el DOM (canvas, IntersectionObserver…) o
+    gobernar el reloj."""
+    partes = [ENTORNO, entorno] + [envolver(r) for r in orden(entrada)]
     for ruta, nombres in globales.items():
         for n in nombres:
             partes.append(f'var {n} = {clave(ruta)}.{n};')
     return '\n'.join(partes) + '\n' + sonda
 
 
-def correr(sonda, globales, nombre):
+def correr(sonda, globales, nombre, entrada=ENTRADA, entorno=''):
     tmp = os.path.join(SP, nombre)
-    open(tmp, 'w', encoding='utf-8').write(bundle(sonda, globales))
+    open(tmp, 'w', encoding='utf-8').write(bundle(sonda, globales, entrada, entorno))
     jxa = f'''var app = Application.currentApplication(); app.includeStandardAdditions = true;
     var src = app.read(Path({json.dumps(tmp)}));
     try {{ String((new Function(src))()); }} catch (e) {{ "EXCEPCION: " + e.message + " @ " + (e.line || "?"); }}'''
@@ -204,4 +209,5 @@ def correr(sonda, globales, nombre):
 
 
 if __name__ == '__main__':
-    print('\n'.join(orden()))
+    import sys
+    print('\n'.join(orden(sys.argv[1] if len(sys.argv) > 1 else ENTRADA)))

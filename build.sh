@@ -20,7 +20,9 @@ cd "$(dirname "$0")"
 
 # Lo que necesita el sitio. Una carpeta nueva va aquí, o el sitio
 # publicado se quedará sin ella y en local no se notará.
-PARTES=(index.html css js content vendor _headers)
+# `duna/` es la versión Duna, servida en /duna/: importa ../js, ../content y
+# ../vendor, así que solo funciona publicada junto al resto.
+PARTES=(index.html css js content vendor _headers duna)
 
 rm -rf dist
 mkdir -p dist
@@ -45,4 +47,5 @@ if [ -n "$COLADOS" ]; then
 fi
 
 echo "  ✅ dist/ listo — $(du -sh dist | cut -f1), $(find dist -type f | wc -l | tr -d ' ') archivos"
+echo "     incluye /duna/ (la versión Duna)"
 echo "     (fuera: pruebas/, start.command, build.sh, README.md, DESPLIEGUE.md)"

@@ -7,6 +7,7 @@ const r = String.raw;
 export default {
   id: 's3',
   num: '3',
+  corto: 'Fubini',
   titulo: 'El teorema de Fubini',
   bajada: 'Integrales iteradas, Tonelli y medibilidad de productos',
   temas: ['IV'],
@@ -18,6 +19,7 @@ export default {
   {
     id: '3-1',
     num: '3.1',
+    corto: 'Fubini',
     titulo: 'Cortes y el teorema de Fubini',
     resumen: r`Cortes de funciones y conjuntos, el enunciado, y la demostración en seis pasos.`,
     bloques: [
@@ -42,7 +44,7 @@ $$E^y = \{x\in\R^{d_1} : (x,y)\in E\},\qquad E_x = \{y\in\R^{d_2} : (x,y)\in E\}
 
 y además
 
-- **(iii)** $\displaystyle\int_{\R^{d_2}}\Big(\int_{\R^{d_1}}f(x,y)\,dx\Big)dy = \int_{\R^d}f.$
+- **(iii)** $$\int_{\R^{d_2}}\Big(\int_{\R^{d_1}}f(x,y)\,dx\Big)dy = \int_{\R^d}f.$$
 
 Por simetría, lo mismo vale intercambiando $x$ e $y$, y por tanto
 $$\int_{\R^{d_2}}\Big(\int_{\R^{d_1}}f(x,y)\,dx\Big)dy = \int_{\R^{d_1}}\Big(\int_{\R^{d_2}}f(x,y)\,dy\Big)dx = \int_{\R^d}f.$$`,
@@ -76,6 +78,7 @@ Como $f_k\in\mathcal F$, $\int g_k = \int f_k$; con (9) y (10), $\int g = \int f
   {
     id: '3-2',
     num: '3.2',
+    corto: 'Tonelli',
     titulo: 'Tonelli y los cortes de conjuntos',
     resumen: r`La versión para no negativas, cómo se usa junto a Fubini, y la medida por cortes.`,
     bloques: [
@@ -88,7 +91,7 @@ Como $f_k\in\mathcal F$, $\int g_k = \int f_k$; con (9) y (10), $\int g = \int f
 
 y además
 
-- **(iii)** $\displaystyle\int_{\R^{d_2}}\Big(\int_{\R^{d_1}}f(x,y)\,dx\Big)dy = \int_{\R^d}f(x,y)\,dx\,dy$ en sentido extendido (ambos lados pueden ser $+\infty$).`,
+- **(iii)** $$\int_{\R^{d_2}}\Big(\int_{\R^{d_1}}f(x,y)\,dx\Big)dy = \int_{\R^d}f(x,y)\,dx\,dy$$ en sentido extendido (ambos lados pueden ser $+\infty$).`,
         idea:
           r`Truncar $f$ para hacerla integrable, aplicar Fubini a las truncadas, y subir con el TCM tres veces.`,
         demo: [
@@ -129,6 +132,7 @@ Un ejemplo más llamativo: con un orden $\prec$ de $\R$ tal que $\{x : x\prec y\
   {
     id: '3-3',
     num: '3.3',
+    corto: 'Productos',
     titulo: 'Productos, gráficas y medibilidad',
     resumen: r`Cuándo un producto de conjuntos es medible, funciones que no dependen de una variable, área bajo la gráfica y $f(x-y)$.`,
     bloques: [

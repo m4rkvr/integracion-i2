@@ -2,9 +2,6 @@
    views/comun.js — trozos que comparten varias vistas
    ============================================================ */
 
-import { mdInline } from '../math.js';
-import { REFS, parte, etiquetaCorta, etiquetaRef } from '../../content/index.js';
-
 /**
  * La pantalla de «esto no existe». La página es pública y se llega por
  * enlaces pegados en un chat: un enlace viejo o mal copiado tiene que
@@ -22,22 +19,6 @@ export function noEncontrado(host, { que, sub = '', volver, volverTxt }) {
       <a class="btn" href="#/">Ir a la portada</a>
     </div>
   </div>`;
-}
-
-/**
- * Chips hacia la materia. Aceptan ids de REFS ('teo-1.13') o de partes
- * ('1-3'); lo que no resuelve se descarta (y la prueba de contenido
- * falla antes de que llegue aquí).
- */
-export function chipsMateria(ids) {
-  return (ids || []).map(id => {
-    if (REFS.has(id)) {
-      return `<a class="chip" href="#/ref/${id}" title="${etiquetaRef(id).replace(/\$/g, '')}">${mdInline(etiquetaCorta(id))}</a>`;
-    }
-    const p = parte(id);
-    if (p) return `<a class="chip chip-parte" href="#/materia/${p.id}">§${p.num} ${mdInline(p.titulo)}</a>`;
-    return '';
-  }).join('');
 }
 
 /** Resalta un bloque por id: scroll y un destello del filete. */

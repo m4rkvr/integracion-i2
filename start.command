@@ -14,7 +14,7 @@ URL="http://localhost:$PUERTO/"
 echo ""
 echo "  ✦  I2 · Integración"
 echo "  ─────────────────────────────────────────"
-echo "  Sirviendo en $URL"
+echo "  Sirviendo en $URL   (versión Duna: ${URL}duna/)"
 echo "  Para parar: Ctrl-C  (o cierra la ventana)"
 echo ""
 

@@ -7,6 +7,7 @@ const r = String.raw;
 export default {
   id: 's4',
   num: '4',
+  corto: 'Fourier',
   titulo: 'La transformada de Fourier',
   bajada: 'Una fórmula de inversión en $L^1$',
   temas: ['V'],
@@ -18,6 +19,7 @@ export default {
   {
     id: '4-1',
     num: '4.1',
+    corto: 'Transformada',
     titulo: 'La transformada de una función integrable',
     resumen: r`Definición, continuidad y acotación, y el enunciado de la inversión.`,
     bloques: [
@@ -85,6 +87,7 @@ que por (ii) es $\le2\varepsilon$ para $\delta$ pequeño.`,
   {
     id: '4-2',
     num: '4.2',
+    corto: 'Multiplicación',
     titulo: 'La fórmula de multiplicación',
     resumen: r`El lema que mueve el sombrero de un factor al otro, vía Fubini.`,
     bloques: [

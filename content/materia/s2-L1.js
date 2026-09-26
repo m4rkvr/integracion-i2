@@ -7,6 +7,7 @@ const r = String.raw;
 export default {
   id: 's2',
   num: '2',
+  corto: 'El espacio L¹',
   titulo: 'El espacio L¹',
   bajada: 'Norma, completitud, densidad y traslaciones',
   temas: ['III'],
@@ -18,6 +19,7 @@ export default {
   {
     id: '2-1',
     num: '2.1',
+    corto: 'Completitud',
     titulo: 'La norma L¹ y la completitud',
     resumen: r`Clases de equivalencia c.t.p., la métrica de $L^1$ y el teorema de Riesz–Fischer.`,
     bloques: [
@@ -78,6 +80,7 @@ $$f_{n_k}(x)\to f(x)\quad\text{c.t.p. } x.$$`,
   {
     id: '2-2',
     num: '2.2',
+    corto: 'Densidad',
     titulo: 'Familias densas',
     resumen: r`Simples, escalonadas y continuas de soporte compacto aproximan cualquier $f\in L^1$.`,
     bloques: [
@@ -121,6 +124,7 @@ Es el esqueleto de la [[prop-2.5|Proposición 2.5]] y de los [[ej:8|Ejercicios 8
   {
     id: '2-3',
     num: '2.3',
+    corto: 'Traslaciones',
     titulo: 'Invariancia y continuidad de las traslaciones',
     resumen: r`Traslaciones, dilataciones y reflexiones preservan la integral; y $f_h\to f$ en $L^1$ cuando $h\to0$.`,
     bloques: [

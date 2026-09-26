@@ -61,6 +61,9 @@ function pintarLateral() {
 
 function marcarActiva() {
   const h = location.hash.split('?')[0] || '#/';
+  // El enlace a la versión Duna lleva al MISMO sitio: las dos usan los mismos hashes.
+  const duna = document.getElementById('dunaLink');
+  if (duna) duna.setAttribute('href', 'duna/' + h);
   const partes = h.replace(/^#\/?/, '').split('/');
 
   document.body.classList.toggle('en-portada', h === '#/' || h === '#');
