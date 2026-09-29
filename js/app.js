@@ -2,7 +2,7 @@
    app.js — arranque, barra lateral y tabla de rutas
 
    Dos secciones y nada más: la MATERIA (el Cap. 2 en español) y los
-   EJERCICIOS (temario + enunciados). La portada es la tapa.
+   EJERCICIOS (temario, enunciados y desarrollos). La portada es la tapa.
 
    Como en casino-medida: rutas de hash (el servidor solo ve index.html,
    así que no hacen falta reglas de reescritura), y una ruta que no

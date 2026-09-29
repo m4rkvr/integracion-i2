@@ -16,6 +16,7 @@ import { md, mdInline, tipografiar } from '../../../js/math.js';
 import { REFS, KINDS } from '../../../content/index.js';
 import { ejercicio } from '../../../content/ejercicios.js';
 import { tema } from '../../../content/temario.js';
+import { desarrolloHTML } from '../../../js/views/desarrollo.js';
 
 /** ¿Qué es este id? `{ tipo: 'ref', bloque, parte }`, `{ tipo: 'ej', ej }` o null. */
 export function resolver(id) {
@@ -60,7 +61,8 @@ export function fichaHTML(id) {
   </div>`;
 }
 
-/** La ficha de ejercicio completa (la de la pantalla de ejercicios y el cajón). */
+/** La ficha de ejercicio completa (la de la pantalla de ejercicios y el cajón),
+    con su desarrollo plegado al pie. */
 export function ejercicioHTML(e, { chips = '' } = {}) {
   const t = tema(e.tema);
   return `<article class="exf" id="ej-${e.n}">
@@ -81,6 +83,7 @@ export function ejercicioHTML(e, { chips = '' } = {}) {
       <div class="exf-pista-cuerpo">${md(e.pista)}</div>
     </details>` : ''}
     ${chips ? `<footer class="exf-usa"><span class="etq">Materia que conviene tener delante</span><div class="exf-chips">${chips}</div></footer>` : ''}
+    ${desarrolloHTML(e)}
   </article>`;
 }
 

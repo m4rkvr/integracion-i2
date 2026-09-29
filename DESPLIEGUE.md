@@ -49,7 +49,7 @@ git push -u origin main
 ## 3. Actualizar
 
 ```bash
-./pruebas/probar.command    # las tres suites en verde
+./pruebas/probar.command    # las seis suites en verde
 bash build.sh               # dist/ sale bien
 git add -A && git commit -m "…" && git push
 ```

@@ -13,8 +13,10 @@ pruebas/bundle*.js
 # Lo que genera build.sh: se reconstruye en cada despliegue
 dist/
 
-# Los PDF del libro y del curso no se suben (viven en ../i2/)
+# Los PDF del libro y del curso no se suben (viven en ../i2/), ni el de
+# los desarrollos que genera imprimir/desarrollos.py (con su .tex de --tex)
 *.pdf
+I2_desarrollos.tex
 
 # El binario de la herramienta de captura
 pruebas/captura

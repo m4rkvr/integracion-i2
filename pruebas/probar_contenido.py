@@ -3,8 +3,9 @@
 
 Aquí no se pinta nada: se cargan los datos de content/ y se comprueba que
 todo lo que se cita existe, que no falta ningún resultado numerado del
-Cap. 2, que los 15 ejercicios están y en su tema, que las fórmulas cierran
-sus `$` y que ningún comando de TeX es una errata.
+Cap. 2, que los 15 ejercicios están y en su tema, que cada uno tiene su
+desarrollo completo (partes con pregunta, lo que se usa y pasos), que las
+fórmulas cierran sus `$` y que ningún comando de TeX es una errata.
 
     python3 pruebas/probar_contenido.py
 """
@@ -38,6 +39,7 @@ sup inf lim liminf limsup max min det text frac left right big Big tilde hat
 overline underline nearrow searrow triangle tag quad qquad in notin cdot
 begin end cases log cos sin exp setminus mid colon prod partial approx
 Phi uparrow downarrow ell mapsto pm prec
+iff Rightarrow rho theta gamma sqrt arctan Psi equiv longrightarrow not sim
 '''.split())
 MACROS_PROPIAS = {'R', 'N', 'Q', 'Z', 'C', 'abs', 'norm', 'Rd'}
 
@@ -57,6 +59,7 @@ function recoger(obj, donde) {
 }
 SECCIONES.forEach(function (s) { recoger(s, s.id); });
 EJERCICIOS.forEach(function (e) { recoger(e, 'ej' + e.n); });
+DESARROLLOS.forEach(function (d) { recoger(d, 'desarrollo ' + d.n); });
 TEMAS.forEach(function (t) { recoger(t, 'tema ' + t.id); });
 
 /* ---- ids únicos ---- */
@@ -154,6 +157,40 @@ EJERCICIOS.forEach(function (e) {
   if (r && (e.n < r[0] || e.n > r[1])) falla('ejercicio ' + e.n + ' está en el tema ' + e.tema + ', y el temario lo pone en otro');
 });
 
+/* ---- desarrollos: uno por ejercicio, y completos ---- */
+var conDes = {};
+DESARROLLOS.forEach(function (d) {
+  var donde = 'desarrollo ' + d.n;
+  if (!ejercicio(d.n)) falla(donde + ': no hay ejercicio ' + d.n);
+  if (conDes[d.n]) falla(donde + ': repetido');
+  conDes[d.n] = 1;
+  if (!d.idea) falla(donde + ': sin "idea"');
+  if (!d.partes || !d.partes.length) { falla(donde + ': sin partes'); return; }
+  var ets = {};
+  d.partes.forEach(function (p, i) {
+    var dp = donde + ' parte ' + (p.et || i);
+    ['et', 'titulo', 'pregunta'].forEach(function (c) { if (!p[c]) falla(dp + ': falta "' + c + '"'); });
+    if (ets[p.et]) falla(dp + ': etiqueta repetida');
+    ets[p.et] = 1;
+    if (!p.herramientas || !p.herramientas.length) falla(dp + ': sin "herramientas" (el mini resumen de lo que se usa)');
+    (p.herramientas || []).forEach(function (h, j) {
+      if (!h.md) falla(dp + ': la herramienta ' + j + ' no tiene texto');
+      if (h.ref && !REFS.has(h.ref)) falla(dp + ': la herramienta apunta a "' + h.ref + '", que no existe');
+      if (!h.ref && !h.nombre) falla(dp + ': la herramienta ' + j + ' no tiene ni "ref" ni "nombre"');
+    });
+    if (!p.pasos || !p.pasos.length) falla(dp + ': sin pasos');
+    (p.pasos || []).forEach(function (x, j) {
+      if (!x) falla(dp + ': paso ' + j + ' vacío');
+      /* Un paso que empieza por «1. » lo leería md() como una lista numerada. */
+      if (/^\s*\d+[.)]\s/.test(x)) falla(dp + ': el paso ' + j + ' empieza como una lista numerada');
+    });
+  });
+  /* O todas las partes son del enunciado —(a), (b)…— o todas son nuestras (1, 2…). */
+  var conLetra = d.partes.filter(function (p) { return /^\(/.test(p.et || ''); }).length;
+  if (conLetra && conLetra !== d.partes.length) falla(donde + ': mezcla partes del enunciado y partes nuestras');
+});
+EJERCICIOS.forEach(function (e) { if (!conDes[e.n]) falla('el ejercicio ' + e.n + ' no tiene desarrollo'); });
+
 /* ---- fórmulas: $ y $$ cerrados, y comandos de TeX conocidos ---- */
 var comandos = {};
 textos.forEach(function (t) {
@@ -182,6 +219,7 @@ def main():
         'content/index.js': ['SECCIONES', 'PARTES', 'REFS', 'KINDS', 'parte'],
         'content/ejercicios.js': ['EJERCICIOS', 'ejercicio'],
         'content/temario.js': ['TEMAS', 'tema'],
+        'content/desarrollos.js': ['DESARROLLOS'],
     }, 'bundle_contenido.js')
 
     fallos = list(d['FALLOS'])

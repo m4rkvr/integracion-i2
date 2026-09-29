@@ -1,5 +1,6 @@
 /* ============================================================
-   views/ejercicios.js — los campamentos: el temario y sus 15 ejercicios
+   views/ejercicios.js — los campamentos: el temario y sus 15 ejercicios,
+   cada uno con su desarrollo por partes (plegado en su tarjeta)
 
    Cinco pestañas, una por tema (I–V), con un indicador que se desliza. Al
    cambiar de tema las fichas salen hacia un lado y entran las del otro,
@@ -47,7 +48,7 @@ export function vistaEjercicios(host, destino) {
     <header class="ex-cab">
       <div class="etq">${CURSO.sigla} · ${CURSO.nombre}</div>
       <h1 class="ex-titulo">Los campamentos</h1>
-      <p class="ex-bajada">${CURSO.documento}. Cinco temas, ${EJERCICIOS.length} ejercicios; los que el temario solo cita del libro van traducidos enteros. Sin soluciones.</p>
+      <p class="ex-bajada">${CURSO.documento}. Cinco temas, ${EJERCICIOS.length} ejercicios; los que el temario solo cita del libro van traducidos enteros, y cada uno trae su desarrollo por partes.</p>
     </header>
     <div class="ex-pestanas" role="tablist" aria-label="Temas de la I2">
       ${TEMAS.map((t, k) => {

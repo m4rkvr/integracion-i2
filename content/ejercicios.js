@@ -1,7 +1,9 @@
 /* ============================================================
    content/ejercicios.js — los 15 ejercicios de práctica de la I2
 
-   Enunciados SIN soluciones, a propósito: es la lista para practicar.
+   Solo los enunciados. Los desarrollos, por partes, viven aparte en
+   desarrollos.js y se pintan plegados al pie de cada ficha: primero se
+   intenta, después se mira.
 
    Los ejercicios que el temario solo CITA («Stein-Shakarchi, pp. 91,
    ej. 10») están traducidos enteros desde §5 (Exercises) y §6

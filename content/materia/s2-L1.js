@@ -27,7 +27,7 @@ export default {
       { t: 'p', md:
         r`Que las integrables formen un espacio vectorial es un hecho **algebraico**. El hecho **analítico** fundamental es que ese espacio es **completo** con la norma adecuada.` },
 
-      { t: 'def', id: 'def-norma-L1', nombre: 'La norma $L^1$ y el espacio $L^1(\R^d)$', md:
+      { t: 'def', id: 'def-norma-L1', nombre: r`La norma $L^1$ y el espacio $L^1(\R^d)$`, md:
         r`Para $f$ integrable en $\R^d$ se define
 $$\norm{f} = \norm{f}_{L^1} = \norm{f}_{L^1(\R^d)} = \int_{\R^d}|f(x)|\,dx.$$
 Como $\norm{f} = 0$ si y solo si $f = 0$ c.t.p. ([[prop-1.6|Prop. 1.6 (vi)]]), $L^1(\R^d)$ se define con precisión como el espacio de **clases de equivalencia** de funciones integrables, donde dos funciones son equivalentes si coinciden c.t.p. La norma de una clase se calcula con cualquier representante. Por comodidad se sigue diciendo que $f\in L^1$ «es una función integrable».` },

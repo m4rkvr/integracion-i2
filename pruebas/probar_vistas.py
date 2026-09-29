@@ -13,7 +13,8 @@ De cada pantalla se comprueba:
      que no existe, así que la errata no deja rastro, deja un hueco;
   4. que TODO enlace interno (#/ref/…, #/materia/…, #/ejercicios/…) lleva a
      algo que existe;
-  5. que cada ruta pinta lo que tiene que pintar (una marca por pantalla).
+  5. que cada ruta pinta lo que tiene que pintar (una marca por pantalla),
+     y cada ejercicio, su desarrollo.
 
     python3 pruebas/probar_vistas.py
 """
@@ -82,7 +83,13 @@ ir('#/materia', 'ix-parte');
 PARTES.forEach(function (p) { ir('#/materia/' + p.id, 'cab-parte-tit'); });
 REFS.forEach(function (e, id) { ir('#/materia/' + e.parte.id + '/' + id, 'id="' + id + '"'); });
 ir('#/ejercicios', 'temario-lista');
-EJERCICIOS.forEach(function (e) { ir('#/ejercicios/' + e.n, 'id="ej-' + e.n + '"'); });
+EJERCICIOS.forEach(function (e) {
+  ir('#/ejercicios/' + e.n, 'id="ej-' + e.n + '"');
+  /* Cada ficha lleva su desarrollo plegado, con su pregunta y lo que se usa. */
+  var h = HTML.join('\n');
+  if (h.indexOf('id="des-' + e.n + '"') === -1) fallos.push('#/ejercicios/' + e.n + ': falta el desarrollo');
+  else if (h.indexOf('des-herr-item') === -1 || h.indexOf('des-pregunta') === -1) fallos.push('#/ejercicios/' + e.n + ': el desarrollo no trae preguntas o su resumen');
+});
 TEMAS.forEach(function (t) { ir('#/ejercicios/' + t.id, 'id="tema-' + t.id + '"'); });
 
 /* Redirecciones y rutas que no existen */

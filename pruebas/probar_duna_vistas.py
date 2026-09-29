@@ -105,7 +105,10 @@ ir('#/materia', 'mp-hito');
 PARTES.forEach(function (p) { ir('#/materia/' + p.id, 'le-titulo'); });
 REFS.forEach(function (e, id) { ir('#/materia/' + e.parte.id + '/' + id, e.parte.num); });
 ir('#/ejercicios', 'ex-pestana');
-EJERCICIOS.forEach(function (e) { ir('#/ejercicios/' + e.n, 'id="ej-' + e.n + '"'); });
+EJERCICIOS.forEach(function (e) {
+  ir('#/ejercicios/' + e.n, 'id="ej-' + e.n + '"');
+  if (vistaNodo.innerHTML.indexOf('id="des-' + e.n + '"') === -1) fallos.push('#/ejercicios/' + e.n + ': la tarjeta no trae su desarrollo');
+});
 TEMAS.forEach(function (t) { ir('#/ejercicios/' + t.id, 'id="tema-' + t.id + '"'); });
 ir('#/', 'po-entrar');
 

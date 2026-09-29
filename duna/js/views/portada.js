@@ -31,7 +31,7 @@ export function vistaPortada(host, { alEntrar } = {}) {
         <canvas class="po-arena" aria-hidden="true"></canvas>
       </div>
       <p class="po-sub etq">Interrogación 2 <span aria-hidden="true">✦</span> Capítulo 2</p>
-      <p class="po-bajada">La teoría de integración de Stein–Shakarchi en español, como una travesía de ${PARTES.length} etapas, y los ${EJERCICIOS.length} ejercicios del temario.</p>
+      <p class="po-bajada">La teoría de integración de Stein–Shakarchi en español, como una travesía de ${PARTES.length} etapas, y los ${EJERCICIOS.length} ejercicios del temario, desarrollados por partes.</p>
       <div class="po-acciones">
         <button class="po-entrar" type="button" data-entrar>
           <span class="po-entrar-txt">Entrar</span><span class="po-entrar-nota" aria-hidden="true">♪</span>

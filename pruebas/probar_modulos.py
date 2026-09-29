@@ -10,7 +10,10 @@ Para las DOS apps (la clásica, `index.html` + `js/app.js`, y la de Duna,
      ningún módulo exporta un `let` (el enlazador de las pruebas copia el
      valor al cargar: un `let` exportado que luego cambia mentiría).
   3. En content/ no hay `${`: los textos son String.raw sin interpolación, y
-     un `${` ahí se comería un trozo de fórmula sin avisar.
+     un `${` ahí se comería un trozo de fórmula sin avisar. Y ninguna cadena
+     entre comillas lleva `\`: fuera de String.raw, JavaScript se come la
+     barra sin avisar (`'$L^1(\R^d)$'` pinta R^d; `'\nearrow'`, un salto de
+     línea y «earrow»).
   4. Toda clase que pinta el JS ALCANZABLE desde cada app tiene al menos una
      regla en el CSS de ESA app (Duna re-viste los bloques de
      js/views/bloques.js: sus clases tienen que existir en duna/css). Las
@@ -85,6 +88,21 @@ for f in archivos('content/**/*.js'):
         if '${' in linea:
             fallos.append(f'{f}:{i}: "${{" dentro de un texto — se interpolaría')
 
+
+def sin_plantillas(src):
+    """El código sin comentarios /* */ ni plantillas `…`, CONSERVANDO los saltos
+    de línea (para que los números de línea sigan valiendo)."""
+    blanco = lambda m: re.sub(r'[^\n]', ' ', m.group(0))
+    src = re.sub(r'/\*[\s\S]*?\*/', blanco, src)
+    return re.sub(r'`[^`]*`', blanco, src)
+
+
+for f in archivos('content/**/*.js'):
+    codigo = sin_plantillas(leer(f))
+    for m in re.finditer(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"", codigo):
+        if '\\' in m.group(0):
+            linea = codigo[:m.start()].count('\n') + 1
+            fallos.append(f'{f}:{linea}: cadena con «\\» fuera de String.raw ({m.group(0)[:50]}): JavaScript se come la barra')
 
 # 4 ---------------------------------------------------------------- clases con CSS, por app
 def clases_de(archivo):

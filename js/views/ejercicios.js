@@ -1,10 +1,11 @@
 /* ============================================================
-   views/ejercicios.js — el temario de la I2 y los 15 enunciados
+   views/ejercicios.js — el temario de la I2, los 15 enunciados y sus desarrollos
 
    Una sola pantalla: primero los cinco temas tal como los da el curso,
    luego cada tema con sus ejercicios. #/ejercicios/7 baja al ejercicio 7
    y #/ejercicios/III al tema III; no hay pantalla por ejercicio porque
-   leer los vecinos es parte de practicar.
+   leer los vecinos es parte de practicar. Cada ficha termina con su
+   desarrollo por partes, plegado (views/desarrollo.js).
    ============================================================ */
 
 import { md, mdInline, tipografiar } from '../math.js';
@@ -13,6 +14,7 @@ import { EJERCICIOS } from '../../content/ejercicios.js';
 import { parte } from '../../content/index.js';
 import { resaltar } from './comun.js';
 import { chipsMateria } from './bloques.js';
+import { desarrolloHTML } from './desarrollo.js';
 
 const dos = n => String(n).padStart(2, '0');
 
@@ -37,6 +39,7 @@ function fichaHTML(e) {
       <span class="etq">Materia que conviene tener delante</span>
       <div class="ej-usa-chips">${chipsMateria(e.usa)}</div>
     </footer>` : ''}
+    ${desarrolloHTML(e)}
   </article>`;
 }
 
@@ -46,7 +49,7 @@ export function vistaEjercicios(host, destino) {
     <header class="cab-pagina">
       <div class="etq">${CURSO.sigla} · ${CURSO.nombre}</div>
       <h1 class="titulo-display">Ejercicios</h1>
-      <p class="cab-bajada">${CURSO.documento}: los ${TEMAS.length} temas que evalúa la Interrogación 2 y sus ${EJERCICIOS.length} ejercicios. Los que el temario solo cita del libro están traducidos enteros. Sin soluciones.</p>
+      <p class="cab-bajada">${CURSO.documento}: los ${TEMAS.length} temas que evalúa la Interrogación 2 y sus ${EJERCICIOS.length} ejercicios. Los que el temario solo cita del libro están traducidos enteros. Cada uno trae su desarrollo por partes, con los teoremas que usa; va plegado, para intentarlo antes.</p>
     </header>
 
     <section class="temario esquinas" aria-label="Temario">

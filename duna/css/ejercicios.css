@@ -114,6 +114,69 @@
 .exf-usa { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linea-suave); }
 .exf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* ------------------------------------------------------------ el desarrollo (views/desarrollo.js, compartido)
+
+   No es del libro ni del profesor: va en el azul, el único frío. Al
+   abrirlo, la tarjeta ocupa toda la fila de la rejilla para que el
+   desarrollo se lea a lo ancho y no deje un hueco al lado.            */
+
+.ex-rejilla > .exf:has(> .des[open]) { grid-column: 1 / -1; }
+
+.des { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linea-suave); }
+.des-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; cursor: pointer; list-style: none; }
+.des-sum::-webkit-details-marker { display: none; }
+.des-sum .b-demo-flecha { color: var(--azul-claro); }
+.des-sum-etq { color: var(--azul-claro); }
+.des-sum:hover .des-sum-etq { color: var(--crema); }
+.des-sum-n { font-family: var(--f-mono); font-size: 11px; color: var(--crema-3); }
+
+.des-cuerpo { margin-top: 14px; padding: 14px 18px 18px; border-left: 3px solid var(--azul); background: rgba(58, 87, 168, 0.12); }
+.des-aviso { margin: 0 0 14px; font-size: 13.5px; color: var(--azul-claro); }
+.des-idea, .des-cierre { font-size: 16px; }
+.des-idea .etq, .des-cierre .etq { display: block; margin-bottom: 4px; color: var(--azul-claro); }
+.des-cierre { margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(147, 170, 240, 0.3); }
+
+.des-cuerpo p { margin: 0 0 0.65em; }
+.des-cuerpo p:last-child { margin-bottom: 0; }
+.des-cuerpo strong { color: var(--crema); font-weight: 600; }
+.des-cuerpo a.xref { color: var(--azul-claro); border-bottom-color: rgba(147, 170, 240, 0.45); }
+/* Tres clases: el cajón pone viñetas y sangría a toda lista de su cuerpo. */
+.des .des-cuerpo ul:not(.des-herr-lista) { list-style: none; padding: 0; margin: 0.4em 0 0.7em; }
+.des .des-cuerpo ul:not(.des-herr-lista) > li { position: relative; padding-left: 22px; margin: 0.3em 0; }
+.des .des-cuerpo ul:not(.des-herr-lista) > li::before { content: ''; position: absolute; left: 3px; top: 0.78em; width: 9px; height: 1.5px; background: var(--azul-claro); }
+
+.des-parte { margin-top: 24px; padding-top: 18px; border-top: 1px dashed rgba(147, 170, 240, 0.3); }
+.des-parte-cab { display: flex; gap: 14px; align-items: flex-start; }
+.des-et {
+  flex: none; min-width: 42px; padding: 8px 8px 6px;
+  font-family: var(--f-display); font-weight: 700; font-size: 16px; line-height: 1; letter-spacing: 0.04em; text-align: center;
+  color: var(--noche); background: var(--azul-claro);
+}
+.des-parte-txt { flex: 1; min-width: 0; }
+.des-parte-tit { margin: 2px 0 6px; font-size: 18px; line-height: 1.3; color: var(--crema); }
+.des-pregunta { font-size: 16px; color: var(--crema); }
+
+.des-herr { margin-top: 14px; padding: 10px 14px 12px; background: rgba(13, 9, 7, 0.6); border: 1px solid rgba(147, 170, 240, 0.25); }
+.des-herr-etq { margin-bottom: 8px; color: var(--azul-claro); }
+.des .des-herr-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.des .des-herr-lista > li { padding-left: 0; margin: 0; }
+.des .des-herr-lista > li::before { content: none; }
+.des-herr-item { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+.des-herr-item .chip { justify-self: start; }
+.des-herr-nombre { padding: 4px 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.04em; line-height: 1.35; color: var(--crema); }
+.des-herr-txt { font-size: 15px; color: var(--crema-2); }
+
+.des .des-cuerpo .des-pasos { list-style: none; counter-reset: paso; margin: 16px 0 0; padding: 0; }
+.des-pasos > li { counter-increment: paso; position: relative; padding: 0 0 14px 46px; color: var(--crema); }
+.des-pasos > li::before {
+  content: counter(paso, decimal-leading-zero);
+  position: absolute; left: 0; top: 2px;
+  font-family: var(--f-mono); font-size: 12px; color: var(--azul-claro);
+  border: 1px solid rgba(147, 170, 240, 0.5); padding: 0 5px;
+}
+.des-pasos > li:last-child { padding-bottom: 0; }
+.des-nota { margin-top: 14px; padding: 10px 14px; border-left: 2px dashed var(--azul); font-size: 15px; color: var(--crema-2); }
+
 @media (max-width: 760px) {
   .ex { padding: calc(var(--hud) + 16px) 14px 70px; }
   /* Syncopate es muy ancha: «CAMPAMENTOS» no cabía en 390 px con el tracking de escritorio. */
@@ -122,4 +185,8 @@
   .ex-pestana { padding: 12px 12px 10px; }
   .exf { padding: 16px 16px 14px; }
   .exf-num { font-size: 30px; min-width: 48px; }
+  .des-cuerpo { padding: 12px 12px 14px; }
+  .des-parte-cab { gap: 10px; }
+  .des-herr-item { grid-template-columns: minmax(0, 1fr); }
+  .des-pasos > li { padding-left: 40px; }
 }

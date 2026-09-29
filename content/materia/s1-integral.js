@@ -270,7 +270,7 @@ $$\lim_{n\to\infty}\int f_n = \int f.$$`,
         ],
         usa: ['lema-1.7'] },
 
-      { t: 'def', id: 'def-monotona', nombre: 'Notación $f_n\nearrow f$ y $f_n\searrow f$', md:
+      { t: 'def', id: 'def-monotona', nombre: r`Notación $f_n\nearrow f$ y $f_n\searrow f$`, md:
         r`Se escribe $f_n\nearrow f$ si $f_n(x)\le f_{n+1}(x)$ c.t.p. para todo $n\ge1$ y $\lim_n f_n(x) = f(x)$ c.t.p. Análogamente, $f_n\searrow f$ si $f_n(x)\ge f_{n+1}(x)$ c.t.p. y $f_n\to f$ c.t.p.` },
 
       { t: 'thm', id: 'cor-1.9', kind: 'corolario', num: '1.9', sigla: 'TCM', nombre: 'Convergencia monótona',

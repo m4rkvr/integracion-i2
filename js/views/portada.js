@@ -47,7 +47,7 @@ export function vistaPortada(host) {
         <a class="po-puerta" href="#/ejercicios">
           <span class="etq">02 / Ejercicios</span>
           <span class="po-puerta-tit">Ejercicios</span>
-          <span class="po-puerta-sub">Temario (I)–(${TEMAS[TEMAS.length - 1].id}) y los ${EJERCICIOS.length} enunciados de práctica.</span>
+          <span class="po-puerta-sub">Temario (I)–(${TEMAS[TEMAS.length - 1].id}) y los ${EJERCICIOS.length} ejercicios de práctica, desarrollados por partes.</span>
           <span class="po-puerta-flecha">Practicar →</span>
         </a>
       </nav>
