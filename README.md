@@ -182,9 +182,36 @@ En una ventana fuera de pantalla WebKit no avanza transiciones ni animaciones
 CSS (y frena requestAnimationFrame): por eso la clase `calma` para ver los
 estados finales, y `__duna.avanzar` para mover la escena.
 
+Para capturar (en cualquiera de las dos versiones), sirve con el servidor de
+`./start.command`, que manda `no-store`. Con `python3 -m http.server` la
+captura reutiliza módulos ES de su caché entre ejecuciones y pinta un
+`content/` viejo aunque el archivo ya esté corregido: un arreglo de la
+materia pareció no funcionar por eso. Para revisar el móvil basta medir el
+ancho de la página; si sale mayor que el de la pantalla, algo desborda (con
+la columna automática de una rejilla, una sola fórmula ancha basta):
+
+```
+pruebas/captura "http://127.0.0.1:8790/#/ejercicios/1" x.png 390 900 6 0 \
+  "document.querySelectorAll('details.des').forEach(d => d.open = true);
+   await new Promise(r => setTimeout(r, 1500));
+   return document.documentElement.scrollWidth;"
+```
+
 **Pruebas de Duna**: `probar_duna_vistas.py` (arranca la app y recorre las
 95 rutas con sus transiciones), `probar_duna_escena.py` (lo que se DIBUJA:
 granos repartidos, planeta con bandas y sin costura, la tormenta tapa todo
 solo en el pico, el mapa sin solapes ni etiquetas sobre la ruta a 390–1920
 px) y `probar_duna_sonido.py` (el grafo de audio con un AudioContext falso).
 Las tres se sabotearon a propósito y fallan cuando deben.
+
+
+## Pendiente
+
+- **Repaso tipo Anki.** Una sección para memorizar: tarjetas al azar de cada
+  ejercicio con los pasos de las demostraciones, los puntos clave y los
+  teoremas importantes. El material ya existe en `content/desarrollos.js`
+  (`herramientas` y `pasos` de cada parte). Antes de diseñarla hay que
+  decidir una cosa: el sitio promete que **nada se guarda**
+  (`probar_modulos.py` falla con `localStorage`), y un repaso espaciado que
+  recuerde qué tarjetas costaron necesita guardar algo. O se relaja esa
+  regla, o el repaso dura lo que dure la pestaña abierta.
