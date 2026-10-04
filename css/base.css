@@ -420,7 +420,11 @@ body.en-portada #view { padding: 0; }
   body.en-portada .hud-boton { display: none; }
   #hud { padding: 0 16px; gap: 10px; }
   .hud-marca-txt { display: none; }
-  .hud-pestanas a { padding: 7px 9px; letter-spacing: .1em; font-size: 11px; }
+  /* Cuatro pestañas no caben en un teléfono: la tira se desplaza de lado
+     en vez de ensanchar la página (todas están también en el menú). */
+  .hud-pestanas { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .hud-pestanas::-webkit-scrollbar { display: none; }
+  .hud-pestanas a { flex: none; white-space: nowrap; padding: 7px 9px; letter-spacing: .1em; font-size: 11px; }
   .hud-duna { padding: 7px 8px; letter-spacing: .08em; font-size: 11px; }
 
   #sidebar {

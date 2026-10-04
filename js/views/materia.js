@@ -9,6 +9,7 @@
 import { md, mdInline, tipografiar } from '../math.js';
 import { SECCIONES, PARTES, parte, KINDS, etiquetaCorta } from '../../content/index.js';
 import { EJERCICIOS } from '../../content/ejercicios.js';
+import { PASADAS, siglaPasada } from '../../content/pasadas.js';
 import { noEncontrado, resaltar } from './comun.js';
 import { bloqueHTML } from './bloques.js';
 import { dibujo } from './dibujos.js';
@@ -61,10 +62,10 @@ export function vistaMateria(host) {
 
 /* ------------------------------------------------------------ lector */
 
-/** Ejercicios que citan esta parte o algo que vive en ella. */
-function ejerciciosDe(p) {
+/** Ejercicios (del temario o de pruebas pasadas) que citan esta parte o algo que vive en ella. */
+function citanA(p, lista) {
   const ids = new Set([p.id, ...p.bloques.filter(b => b.id).map(b => b.id)]);
-  return EJERCICIOS.filter(e => (e.usa || []).some(u => ids.has(u)));
+  return lista.filter(e => (e.usa || []).some(u => ids.has(u)));
 }
 
 export function vistaParte(host, id, ancla) {
@@ -82,7 +83,8 @@ export function vistaParte(host, id, ancla) {
   const sig = PARTES[i + 1];
   const sec = p.seccion;
   const refs = citables(p);
-  const ejs = ejerciciosDe(p);
+  const ejs = citanA(p, EJERCICIOS);
+  const pps = citanA(p, PASADAS);
 
   host.innerHTML = `
   <div class="pagina lectura">
@@ -113,6 +115,18 @@ export function vistaParte(host, id, ancla) {
           <span class="parte-ej-n">${String(e.n).padStart(2, '0')}</span>
           <span class="parte-ej-t">${mdInline(e.titulo)}</span>
           <span class="parte-ej-tema">${e.tema}</span>
+        </a>`).join('')}
+      </div>
+    </section>` : ''}
+
+    ${pps.length ? `
+    <section class="parte-ejercicios">
+      <div class="etq">Problemas de pruebas pasadas que usan esta parte</div>
+      <div class="parte-ejercicios-lista">
+        ${pps.map(q => `<a class="parte-ej" href="#/pasadas/${q.id}">
+          <span class="parte-ej-n">${q.num}</span>
+          <span class="parte-ej-t">${mdInline(q.titulo)}</span>
+          <span class="parte-ej-tema">${siglaPasada(q)}</span>
         </a>`).join('')}
       </div>
     </section>` : ''}

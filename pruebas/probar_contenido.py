@@ -7,6 +7,12 @@ Cap. 2, que los 15 ejercicios están y en su tema, que cada uno tiene su
 desarrollo completo (partes con pregunta, lo que se usa y pasos), que las
 fórmulas cierran sus `$` y que ningún comando de TeX es una errata.
 
+Y lo de las pruebas pasadas y la memoria: cada problema pasado con su
+desarrollo completo, los puntos de cada prueba cuadran con la pauta (lo
+que entra más lo que no suma el total), el veredicto de cada «cierto o
+falso» es el que dice su desarrollo, cada ejercicio está en UN grupo con
+su tarjeta de gol, y los gemelos coinciden con los `gemelo` de las pruebas.
+
     python3 pruebas/probar_contenido.py
 """
 
@@ -61,6 +67,21 @@ SECCIONES.forEach(function (s) { recoger(s, s.id); });
 EJERCICIOS.forEach(function (e) { recoger(e, 'ej' + e.n); });
 DESARROLLOS.forEach(function (d) { recoger(d, 'desarrollo ' + d.n); });
 TEMAS.forEach(function (t) { recoger(t, 'tema ' + t.id); });
+PASADAS.forEach(function (p) { recoger(p, 'pasada ' + p.id); });
+FUERA.forEach(function (f, i) { recoger(f, 'fuera[' + i + ']'); });
+GRUPOS.forEach(function (g) { recoger(g, 'grupo ' + g.id); });
+recoger(GOLES, 'goles');
+recoger(PARENTESCOS, 'parentescos');
+recoger(METODO, 'metodo');
+recoger(HERRAMIENTAS, 'herramientas');
+
+/* 'ej:8' o 'pp:i2-2020-p1' → el objeto, o null. */
+function itemDe(ref) {
+  if (typeof ref !== 'string') return null;
+  if (ref.indexOf('ej:') === 0) return ejercicio(ref.slice(3));
+  if (ref.indexOf('pp:') === 0) return pasada(ref.slice(3));
+  return null;
+}
 
 /* ---- ids únicos ---- */
 var vistos = {};
@@ -124,6 +145,8 @@ textos.forEach(function (t) {
     var id = m[1];
     if (id.indexOf('ej:') === 0) {
       if (!ejercicio(id.slice(3))) falla(t.donde + ': [[' + id + ']] no es un ejercicio');
+    } else if (id.indexOf('pp:') === 0) {
+      if (!pasada(id.slice(3))) falla(t.donde + ': [[' + id + ']] no es un problema de una prueba pasada');
     } else if (!REFS.has(id)) {
       falla(t.donde + ': [[' + id + ']] no existe');
     }
@@ -164,6 +187,14 @@ DESARROLLOS.forEach(function (d) {
   if (!ejercicio(d.n)) falla(donde + ': no hay ejercicio ' + d.n);
   if (conDes[d.n]) falla(donde + ': repetido');
   conDes[d.n] = 1;
+  revisarDesarrollo(d, donde);
+});
+EJERCICIOS.forEach(function (e) { if (!conDes[e.n]) falla('el ejercicio ' + e.n + ' no tiene desarrollo'); });
+
+/* Un desarrollo completo: estrategia, y partes con pregunta, lo que se usa y pasos.
+   Lo comparten los del temario y los de las pruebas pasadas. */
+function revisarDesarrollo(d, donde) {
+  if (!d) { falla(donde + ': no hay desarrollo'); return; }
   if (!d.idea) falla(donde + ': sin "idea"');
   if (!d.partes || !d.partes.length) { falla(donde + ': sin partes'); return; }
   var ets = {};
@@ -188,8 +219,109 @@ DESARROLLOS.forEach(function (d) {
   /* O todas las partes son del enunciado —(a), (b)…— o todas son nuestras (1, 2…). */
   var conLetra = d.partes.filter(function (p) { return /^\(/.test(p.et || ''); }).length;
   if (conLetra && conLetra !== d.partes.length) falla(donde + ': mezcla partes del enunciado y partes nuestras');
+}
+
+/* ---- pruebas pasadas ---- */
+var idsPP = {};
+PRUEBAS.forEach(function (pr) {
+  ['id', 'sigla', 'corto', 'nombre', 'semestre', 'total'].forEach(function (c) { if (!pr[c]) falla('prueba ' + pr.id + ': falta "' + c + '"'); });
 });
-EJERCICIOS.forEach(function (e) { if (!conDes[e.n]) falla('el ejercicio ' + e.n + ' no tiene desarrollo'); });
+PASADAS.forEach(function (p) {
+  var donde = 'pasada ' + p.id;
+  if (idsPP[p.id]) falla(donde + ': id repetido');
+  idsPP[p.id] = 1;
+  if (!prueba(p.prueba)) falla(donde + ': la prueba "' + p.prueba + '" no existe');
+  ['num', 'puntos', 'tema', 'titulo', 'md'].forEach(function (c) { if (!p[c]) falla(donde + ': falta "' + c + '"'); });
+  /* El id dice de dónde es: <prueba>-p<n><parte>. */
+  var esperado = p.prueba + '-' + String(p.num).toLowerCase() + (p.parte ? p.parte.replace(/[()]/g, '') : '');
+  if (p.id !== esperado) falla(donde + ': el id no cuadra con su prueba, número y parte (esperaba ' + esperado + ')');
+  if (!tema(p.tema)) falla(donde + ': tema "' + p.tema + '" no existe');
+  if (!p.usa || !p.usa.length) falla(donde + ': no enlaza a ninguna materia');
+  (p.usa || []).forEach(function (u) { if (!REFS.has(u) && !parte(u)) falla(donde + ': "usa" apunta a "' + u + '", que no existe'); });
+  if (p.gemelo && !ejercicio(p.gemelo)) falla(donde + ': el gemelo ' + p.gemelo + ' no es un ejercicio');
+  revisarDesarrollo(p.des, donde);
+  /* Un «cierto o falso»: el veredicto es el que abre su desarrollo. */
+  if (p.veredicto) {
+    if (p.veredicto !== 'Cierto' && p.veredicto !== 'Falso') falla(donde + ': veredicto "' + p.veredicto + '"');
+    else if (!p.des || (p.des.idea || '').indexOf('**' + p.veredicto + '.**') !== 0)
+      falla(donde + ': el desarrollo no abre con «**' + p.veredicto + '.**»');
+  }
+});
+FUERA.forEach(function (f, i) {
+  if (!prueba(f.prueba)) falla('fuera[' + i + ']: la prueba "' + f.prueba + '" no existe');
+  ['num', 'puntos', 'titulo', 'porque'].forEach(function (c) { if (!f[c]) falla('fuera[' + i + ']: falta "' + c + '"'); });
+});
+/* Lo que entra más lo que no entra es la prueba entera. */
+PRUEBAS.forEach(function (pr) {
+  var s = 0;
+  PASADAS.forEach(function (p) { if (p.prueba === pr.id) s += p.puntos; });
+  FUERA.forEach(function (f) { if (f.prueba === pr.id) s += f.puntos; });
+  if (s !== pr.total) falla('prueba ' + pr.id + ': los puntos suman ' + s + ' y la prueba tiene ' + pr.total);
+});
+
+/* ---- memoria ---- */
+var HERR = {};
+HERRAMIENTAS.forEach(function (h) {
+  if (HERR[h.id]) falla('herramienta ' + h.id + ': repetida');
+  HERR[h.id] = 0;
+  if (!h.corto || !h.nombre) falla('herramienta ' + h.id + ': sin nombre');
+  if (['I', 'II', 'III', 'IV'].indexOf(h.tema) === -1) falla('herramienta ' + h.id + ': tema "' + h.tema + '"');
+  if (h.ref && !REFS.has(h.ref)) falla('herramienta ' + h.id + ': ref "' + h.ref + '" no existe');
+  if (h.nombre.indexOf('$') !== -1) falla('herramienta ' + h.id + ': el nombre va sin TeX (sale en un title)');
+});
+var enGrupo = {};
+GRUPOS.forEach(function (g) {
+  var donde = 'grupo ' + g.id;
+  ['id', 'nombre', 'titulo', 'mantra', 'imagen', 'cadena', 'parentesco'].forEach(function (c) { if (!g[c]) falla(donde + ': falta "' + c + '"'); });
+  ['detector', 'esqueleto', 'trampas', 'formulas', 'items'].forEach(function (c) {
+    if (!g[c] || !g[c].length) falla(donde + ': "' + c + '" vacío');
+  });
+  (g.formulas || []).forEach(function (f, i) {
+    if (!f.nombre || !f.tex || !f.cuando) falla(donde + ': la fórmula ' + i + ' está incompleta');
+    if (f.tex && f.tex.indexOf('$$') !== 0) falla(donde + ': la fórmula ' + i + ' no va en display');
+    if (f.ref && !REFS.has(f.ref)) falla(donde + ': la fórmula ' + i + ' cita "' + f.ref + '", que no existe');
+  });
+  (g.items || []).forEach(function (r) {
+    if (!itemDe(r)) falla(donde + ': "' + r + '" no es un ejercicio ni un problema pasado');
+    if (enGrupo[r]) falla(donde + ': "' + r + '" ya está en el grupo ' + enGrupo[r]);
+    enGrupo[r] = g.id;
+  });
+});
+EJERCICIOS.forEach(function (e) { if (!enGrupo['ej:' + e.n]) falla('el ejercicio ' + e.n + ' no está en ningún grupo'); });
+PASADAS.forEach(function (p) { if (!enGrupo['pp:' + p.id]) falla('la pasada ' + p.id + ' no está en ningún grupo'); });
+Object.keys(GOLES).forEach(function (r) {
+  var go = GOLES[r], donde = 'gol ' + r;
+  if (!enGrupo[r]) falla(donde + ': no es un ejercicio de ningún grupo');
+  ['tener', 'jugada', 'h'].forEach(function (c) { if (!go[c] || !go[c].length) falla(donde + ': "' + c + '" vacío'); });
+  if (!go.gol || go.gol.indexOf('$') === -1) falla(donde + ': el gol no trae su fórmula');
+  if (!go.ojo) falla(donde + ': sin "ojo"');
+  (go.h || []).forEach(function (h) {
+    if (!(h in HERR)) falla(donde + ': la herramienta "' + h + '" no existe');
+    else HERR[h]++;
+  });
+  (go.jugada || []).forEach(function (x, j) { if (/^\s*\d+[.)]\s/.test(x)) falla(donde + ': el paso ' + j + ' empieza como una lista numerada'); });
+});
+Object.keys(enGrupo).forEach(function (r) { if (!GOLES[r]) falla('"' + r + '" no tiene tarjeta de gol'); });
+Object.keys(HERR).forEach(function (h) { if (!HERR[h]) falla('la herramienta "' + h + '" no la usa ningún ejercicio'); });
+PARENTESCOS.forEach(function (p, i) {
+  var donde = 'parentesco ' + i;
+  if (p.tipo !== 'gemelos' && p.tipo !== 'primos') falla(donde + ': tipo "' + p.tipo + '"');
+  if (!p.items || p.items.length < 2) falla(donde + ': menos de dos ejercicios');
+  (p.items || []).forEach(function (r) { if (!itemDe(r)) falla(donde + ': "' + r + '" no existe'); });
+  if (!p.md) falla(donde + ': sin texto');
+});
+/* Los gemelos de la memoria son exactamente los `gemelo` de las pruebas. */
+var gem = {};
+PARENTESCOS.forEach(function (p) {
+  if (p.tipo !== 'gemelos') return;
+  var ej = p.items.filter(function (r) { return r.indexOf('ej:') === 0; });
+  var pp = p.items.filter(function (r) { return r.indexOf('pp:') === 0; });
+  if (ej.length !== 1 || pp.length !== 1) { falla('gemelos ' + p.items.join(' / ') + ': deben ser un ejercicio y un problema'); return; }
+  gem[pp[0].slice(3)] = Number(ej[0].slice(3));
+});
+PASADAS.forEach(function (p) {
+  if ((p.gemelo || null) !== (gem[p.id] || null)) falla('pasada ' + p.id + ': su gemelo (' + p.gemelo + ') no coincide con los parentescos (' + gem[p.id] + ')');
+});
 
 /* ---- fórmulas: $ y $$ cerrados, y comandos de TeX conocidos ---- */
 var comandos = {};
@@ -220,6 +352,8 @@ def main():
         'content/ejercicios.js': ['EJERCICIOS', 'ejercicio'],
         'content/temario.js': ['TEMAS', 'tema'],
         'content/desarrollos.js': ['DESARROLLOS'],
+        'content/pasadas.js': ['PRUEBAS', 'PASADAS', 'FUERA', 'prueba', 'pasada'],
+        'content/memoria.js': ['GRUPOS', 'GOLES', 'HERRAMIENTAS', 'PARENTESCOS', 'METODO'],
     }, 'bundle_contenido.js')
 
     fallos = list(d['FALLOS'])

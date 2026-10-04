@@ -12,11 +12,27 @@ import { md, mdInline, tipografiar } from '../math.js';
 import { TEMAS, CURSO } from '../../content/temario.js';
 import { EJERCICIOS } from '../../content/ejercicios.js';
 import { parte } from '../../content/index.js';
+import { PASADAS, etiquetaPasada } from '../../content/pasadas.js';
+import { grupoDe } from '../../content/memoria.js';
 import { resaltar } from './comun.js';
 import { chipsMateria } from './bloques.js';
 import { desarrolloHTML } from './desarrollo.js';
+import { hrefGol } from './items.js';
 
 const dos = n => String(n).padStart(2, '0');
+
+/** El puente a las secciones de repaso: su tarjeta de gol y, si salió en
+    una prueba con el mismo enunciado, ese problema. */
+function repasoHTML(e) {
+  const g = grupoDe('ej:' + e.n);
+  const salio = PASADAS.filter(p => p.gemelo === e.n);
+  if (!g && !salio.length) return '';
+  return `<footer class="ej-memoria">
+    <span class="etq">Repaso</span>
+    ${g ? `<a class="chip chip-parte" href="${hrefGol('ej:' + e.n)}">Su gol · grupo ${g.id}, ${g.nombre}</a>` : ''}
+    ${salio.map(p => `<a class="chip chip-parte" href="#/pasadas/${p.id}">Salió en ${etiquetaPasada(p)} · ${p.puntos} pts</a>`).join('')}
+  </footer>`;
+}
 
 function fichaHTML(e) {
   return `<article class="ej esquinas" id="ej-${e.n}">
@@ -39,6 +55,7 @@ function fichaHTML(e) {
       <span class="etq">Materia que conviene tener delante</span>
       <div class="ej-usa-chips">${chipsMateria(e.usa)}</div>
     </footer>` : ''}
+    ${repasoHTML(e)}
     ${desarrolloHTML(e)}
   </article>`;
 }

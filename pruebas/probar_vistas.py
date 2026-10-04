@@ -11,10 +11,12 @@ De cada pantalla se comprueba:
   2. que no escribe `undefined`, `NaN` ni `[object Object]`;
   3. que no deja titulares vacíos — md() devuelve '' cuando le llega un campo
      que no existe, así que la errata no deja rastro, deja un hueco;
-  4. que TODO enlace interno (#/ref/…, #/materia/…, #/ejercicios/…) lleva a
-     algo que existe;
+  4. que TODO enlace interno (#/ref/…, #/materia/…, #/ejercicios/…,
+     #/pasadas/…, #/memoria/…) lleva a algo que existe — en la memoria,
+     hasta el ancla de cada tarjeta de gol;
   5. que cada ruta pinta lo que tiene que pintar (una marca por pantalla),
-     y cada ejercicio, su desarrollo.
+     cada ejercicio y cada problema pasado, su desarrollo, y cada grupo de
+     la memoria, una tarjeta de gol por ejercicio.
 
     python3 pruebas/probar_vistas.py
 """
@@ -47,6 +49,14 @@ function revisarEnlaces(nombre, html) {
       else if (c[2] && !idsDeParte(p)[c[2]]) fallos.push(nombre + ': ancla inexistente #/' + m[1]);
     } else if (c[0] === 'ejercicios') {
       if (!ejercicio(c[1]) && !tema(c[1])) fallos.push(nombre + ': enlace a ejercicio/tema inexistente #/' + m[1]);
+    } else if (c[0] === 'pasadas') {
+      if (c.length > 1 && !prueba(c[1]) && !pasada(c[1])) fallos.push(nombre + ': enlace a prueba/problema inexistente #/' + m[1]);
+    } else if (c[0] === 'memoria') {
+      if (c.length === 1) continue;
+      var g = grupo(c[1]);
+      if (!g) fallos.push(nombre + ': enlace a un grupo inexistente #/' + m[1]);
+      else if (c[2] && !g.items.some(function (r) { return r.replace(':', '-') === c[2]; }))
+        fallos.push(nombre + ': ancla de gol que no está en el grupo #/' + m[1]);
     } else {
       fallos.push(nombre + ': enlace a una ruta que no existe #/' + m[1]);
     }
@@ -91,8 +101,40 @@ EJERCICIOS.forEach(function (e) {
   else if (h.indexOf('des-herr-item') === -1 || h.indexOf('des-pregunta') === -1) fallos.push('#/ejercicios/' + e.n + ': el desarrollo no trae preguntas o su resumen');
 });
 TEMAS.forEach(function (t) { ir('#/ejercicios/' + t.id, 'id="tema-' + t.id + '"'); });
+/* Cada ficha del temario lleva el puente a su tarjeta de gol. */
+ir('#/ejercicios', 'ej-memoria');
+var hEj = HTML.join('\n');
+EJERCICIOS.forEach(function (e) {
+  var g = grupoDe('ej:' + e.n);
+  if (!g) fallos.push('ejercicio ' + e.n + ': no está en ningún grupo de la memoria');
+  else if (hEj.indexOf('href="#/memoria/' + g.id + '/ej-' + e.n + '"') === -1) fallos.push('#/ejercicios: la ficha ' + e.n + ' no enlaza a su tarjeta de gol');
+});
+
+/* Pruebas pasadas: la pantalla, cada prueba y cada problema con su desarrollo. */
+ir('#/pasadas', 'pp-resumen');
+PRUEBAS.forEach(function (p) { ir('#/pasadas/' + p.id, 'id="prueba-' + p.id + '"'); });
+PASADAS.forEach(function (p) {
+  ir('#/pasadas/' + p.id, 'id="pp-' + p.id + '"');
+  var h = HTML.join('\n');
+  if (h.indexOf('id="des-pp-' + p.id + '"') === -1) fallos.push('#/pasadas/' + p.id + ': falta el desarrollo');
+  if (h.indexOf('#/memoria/') === -1) fallos.push('#/pasadas/' + p.id + ': no enlaza a su tarjeta de gol');
+});
+
+/* Memoria: el panorama, cada grupo (con una tarjeta por ejercicio) y cada ancla. */
+ir('#/memoria', 'me-mapa');
+GRUPOS.forEach(function (g) {
+  ir('#/memoria/' + g.id, 'me-formula');
+  var h = HTML.join('\n');
+  g.items.forEach(function (r) {
+    if (h.indexOf('id="gol-' + r.replace(':', '-') + '"') === -1) fallos.push('#/memoria/' + g.id + ': falta la tarjeta de ' + r);
+  });
+  if (h.indexOf('me-tapar') === -1) fallos.push('#/memoria/' + g.id + ': falta el botón de tapar');
+  g.items.forEach(function (r) { ir('#/memoria/' + g.id + '/' + r.replace(':', '-'), 'id="gol-' + r.replace(':', '-') + '"'); });
+});
 
 /* Redirecciones y rutas que no existen */
+ir('#/memoria/Z', 'vacio');
+ir('#/pasadas/no-existe', 'pp-resumen');
 ir('#/ref/teo-1.13', 'Convergencia dominada');
 if (location.hash !== '#/materia/1-5/teo-1.13') fallos.push('#/ref/teo-1.13 no redirige a su parte (queda en ' + location.hash + ')');
 ir('#/ruta/que/no/existe', 'po-puerta');
@@ -108,6 +150,8 @@ def main():
         'content/index.js': ['PARTES', 'REFS', 'parte'],
         'content/ejercicios.js': ['EJERCICIOS', 'ejercicio'],
         'content/temario.js': ['TEMAS', 'tema'],
+        'content/pasadas.js': ['PRUEBAS', 'PASADAS', 'prueba', 'pasada'],
+        'content/memoria.js': ['GRUPOS', 'grupo', 'grupoDe'],
     }, 'bundle_vistas.js')
     print(f"vistas: {d['pintadas']} pantallas pintadas")
     for f in d['FALLOS']:

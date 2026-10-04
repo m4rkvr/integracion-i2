@@ -1,10 +1,13 @@
 # I2 · Integración
 
 Página de estudio para la **Interrogación 2** de Teoría de Integración
-(MAT 2534): el **Capítulo 2 de Stein–Shakarchi** en español y el **temario
-con los 15 ejercicios** de práctica, cada uno **desarrollado por partes**.
+(MAT 2534): el **Capítulo 2 de Stein–Shakarchi** en español, el **temario
+con los 15 ejercicios** de práctica, cada uno **desarrollado por partes**,
+los **12 problemas de pruebas pasadas** (I2 y examen de 2020 y 2021) que
+caen en esta I2, resueltos, y una sección de **memoria** que agrupa los 27
+ejercicios por jugada, con formularios y una tarjeta de «gol» por ejercicio.
 Hermana de `../casino-medida/`: misma arquitectura, otra piel (póster
-retro-espacial en naranja) y solo dos secciones.
+retro-espacial en naranja).
 
 ```
 ./start.command              # sirve en localhost y abre el navegador (Duna: /duna/)
@@ -32,6 +35,13 @@ Hace falta servirla por HTTP: con `file://` los módulos ES fallan por CORS.
 | Un resultado | `#/ref/teo-1.13` | Redirige a su parte, esté donde esté |
 | Ejercicios | `#/ejercicios` | Temario (I)–(V), los 15 enunciados y sus desarrollos |
 | Un ejercicio / tema | `#/ejercicios/7`, `#/ejercicios/III` | Baja a él |
+| Pasadas | `#/pasadas` | Qué entra de cada prueba (en puntos) y sus problemas, resueltos |
+| Una prueba / un problema | `#/pasadas/ex-2020`, `#/pasadas/i2-2021-p1a` | Baja a ella o a él |
+| Memoria | `#/memoria` | Método, los 6 grupos, el mapa de relaciones, parentescos, hoja de fórmulas |
+| Un grupo | `#/memoria/B`, `#/memoria/B/pp-ex-2020-p5` | Lo que hay que tener del grupo y el gol de cada ejercicio; el ancla baja a una tarjeta |
+
+Pasadas y Memoria existen solo en la clásica: en ellas el enlace «Duna ✦»
+lleva a los campamentos de Duna.
 
 ## Cómo está hecho
 
@@ -42,8 +52,11 @@ Hace falta servirla por HTTP: con `file://` los módulos ES fallan por CORS.
   sobrevive a una recarga es el hash. `probar_modulos.py` lo vigila.
 - **El contenido son datos.** `content/materia/s1…s4.js` (la materia en
   bloques `p`, `def`, `thm`, `ejemplo`, `nota`, `tabla`…), `content/ejercicios.js`,
-  `content/desarrollos.js` y `content/temario.js`. Se escribe en markdown mínimo con `$…$`/`$$…$$`;
-  `[[teo-1.13|texto]]` enlaza a un resultado y `[[ej:7|texto]]` a un ejercicio.
+  `content/desarrollos.js`, `content/temario.js`, `content/pasadas.js` y
+  `content/memoria.js`. Se escribe en markdown mínimo con `$…$`/`$$…$$`;
+  `[[teo-1.13|texto]]` enlaza a un resultado, `[[ej:7|texto]]` a un ejercicio
+  y `[[pp:i2-2020-p1|texto]]` a un problema de una prueba pasada (este último
+  solo en el contenido que pinta la clásica).
 - `js/router.js` y `js/math.js` son **copias** de los de casino-medida (este
   es otro repo). `math.js` trae dos cambios, documentados en su cabecera.
 
@@ -82,6 +95,53 @@ entero en azul y con la advertencia a la vista. Lo pinta
 se intenta, después se mira. En Duna, al abrirlo la tarjeta ocupa toda la
 fila.
 
+### Las pruebas pasadas
+
+`content/pasadas.js` trae, de la I2 y del examen de los primeros semestres de
+2020 y 2021 (las pautas están en `../integracion-i3/contenidos_tipo_prueba/`,
+fuera de git), **solo los problemas cuyo contenido evalúa esta I2**: 12 de
+los 4 PDF. Lo demás va en `FUERA` con su motivo (Cap. 3 → I3; Cap. 6 →
+medidas abstractas) y se lista al pie de cada prueba. Los puntos cuadran: lo
+que entra más lo que no suma los 60 de cada pauta, y la prueba de contenido
+lo exige.
+
+Los **enunciados** son los de las pruebas; los **desarrollos** (`des`, con la
+forma de `desarrollos.js`) son nuestros, no la pauta, y se pintan igual que
+los del temario: plegados y en azul. Tres problemas son el mismo enunciado
+que un ejercicio del temario (`gemelo`: el 8, el 11 y el 12). En un «cierto o
+falso» el veredicto **no** sale en la cabecera de la ficha —sería la
+respuesta—: abre el desarrollo plegado («**Cierto.**», «**Falso.**»), y la
+prueba de contenido comprueba que coincide con `veredicto`.
+
+### La memoria
+
+`content/memoria.js` junta los 27 ejercicios (15 del temario y 12 pasados)
+en **6 grupos, uno por jugada**: A Capas, B Dominar, C Sin techo, D Modos,
+E Densidad y F Fubini. Cada ejercicio está en un solo grupo; los parecidos
+entre grupos van en `PARENTESCOS` (gemelos: mismo enunciado; primos: misma
+jugada). Cada grupo trae, en este orden, lo que hay que memorizar: mantra,
+cómo reconocerlo en un enunciado, una imagen, el esqueleto de la solución,
+el **formulario** (lo que conviene tener anotado, con «cuándo» se usa cada
+fórmula), cómo se encadenan esas fórmulas, trampas y parentesco. Después,
+cada ejercicio por separado en una **tarjeta de gol** (`GOLES`): qué tener,
+la jugada, la línea que lo resuelve y el «ojo».
+
+La página de la memoria (`js/views/memoria.js`) suma el método de estudio,
+el **mapa de relaciones** (ejercicio × herramienta: los grupos se ven como
+bloques de puntos) y la hoja de fórmulas completa. «**Tapar**» deja en cada
+tarjeta solo el título, para recitar antes de mirar; es una clase en el DOM
+y no se guarda nada, así que la promesa del sitio sigue en pie.
+
+Las fórmulas de display del formulario y de los goles van partidas en líneas
+(`\begin{gathered}…\end{gathered}`) y en el móvil se achican un poco: así
+caben en 390 px sin deslizar. En 320 px algunas todavía se deslizan dentro
+de su caja, nunca la página.
+
+Las tarjetas y los problemas se enlazan con todo lo demás: cada ficha de
+Ejercicios lleva un pie «Repaso» hacia su tarjeta de gol (y hacia la prueba
+en que salió, si es gemelo), y cada parte de la materia lista también los
+problemas pasados que la usan.
+
 ### El PDF para imprimir
 
 `python3 imprimir/desarrollos.py` lee el mismo `content/` con el motor de
@@ -114,12 +174,21 @@ de Duna, más abajo:
   «lo que se usa» con referencias que existen, y pasos); `$` y llaves
   cerradas; y **todo comando de TeX está en una lista revisada** — uno nuevo
   hace fallar la prueba hasta que alguien lo mire (así se cazan `\infy`).
+  Y de pasadas y memoria: cada problema pasado con su desarrollo completo, el
+  id que cuadra con su prueba y número, los **puntos de cada prueba suman la
+  pauta**, el veredicto coincide con su desarrollo, cada ejercicio está en
+  **un** grupo con su tarjeta de gol, toda herramienta del mapa existe y se
+  usa, y los gemelos de los parentescos son exactamente los `gemelo`.
 - **probar_vistas.py** — arranca `js/app.js` entero contra un DOM de mentira
-  y recorre **todas** las rutas (95 pantallas): nada revienta, no aparece
+  y recorre **todas** las rutas (149 pantallas): nada revienta, no aparece
   `undefined`/`NaN`, no hay titulares vacíos, **todo enlace interno lleva a
-  algo que existe** y cada ejercicio pinta su desarrollo.
+  algo que existe** (en la memoria, hasta el ancla de cada tarjeta), cada
+  ejercicio y cada problema pasado pinta su desarrollo, cada grupo pinta una
+  tarjeta por ejercicio y cada ficha del temario enlaza a la suya.
 
-Las tres se han saboteado a propósito una vez para comprobar que fallan.
+Las tres se han saboteado a propósito para comprobar que fallan; las
+comprobaciones de pasadas y memoria, con diez sabotajes (puntos, veredicto,
+grupos, gemelos, una errata de TeX, enlaces y anclas rotos).
 
 `pruebas/motor.py` ordena los módulos solo, siguiendo los imports desde
 `js/app.js`: no hay una lista a mano que actualizar.
@@ -207,11 +276,10 @@ Las tres se sabotearon a propósito y fallan cuando deben.
 
 ## Pendiente
 
-- **Repaso tipo Anki.** Una sección para memorizar: tarjetas al azar de cada
-  ejercicio con los pasos de las demostraciones, los puntos clave y los
-  teoremas importantes. El material ya existe en `content/desarrollos.js`
-  (`herramientas` y `pasos` de cada parte). Antes de diseñarla hay que
-  decidir una cosa: el sitio promete que **nada se guarda**
-  (`probar_modulos.py` falla con `localStorage`), y un repaso espaciado que
-  recuerde qué tarjetas costaron necesita guardar algo. O se relaja esa
-  regla, o el repaso dura lo que dure la pestaña abierta.
+- **Repaso espaciado de verdad.** La memoria ya tiene tarjetas de gol con
+  «Tapar», sin guardar nada. Lo que falta es que el repaso **recuerde** qué
+  tarjetas costaron, y eso choca con la promesa de que **nada se guarda**
+  (`probar_modulos.py` falla con `localStorage`): o se relaja esa regla, o el
+  repaso dura lo que dure la pestaña abierta.
+- **La memoria en el PDF.** `imprimir/desarrollos.py` no imprime todavía las
+  pasadas ni la hoja de fórmulas; el mismo motor serviría.

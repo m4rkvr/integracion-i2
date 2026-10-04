@@ -1,8 +1,12 @@
 /* ============================================================
    app.js — arranque, barra lateral y tabla de rutas
 
-   Dos secciones y nada más: la MATERIA (el Cap. 2 en español) y los
-   EJERCICIOS (temario, enunciados y desarrollos). La portada es la tapa.
+   Cuatro secciones: la MATERIA (el Cap. 2 en español), los EJERCICIOS
+   (temario, enunciados y desarrollos), las PASADAS (los problemas de
+   pruebas anteriores que caen en la I2, resueltos) y la MEMORIA (todos
+   los ejercicios agrupados, con formularios y tarjetas de gol). La
+   portada es la tapa. Las dos últimas solo existen en esta versión: en
+   ellas, el enlace a Duna lleva a sus campamentos.
 
    Como en casino-medida: rutas de hash (el servidor solo ve index.html,
    así que no hacen falta reglas de reescritura), y una ruta que no
@@ -18,10 +22,17 @@ import { mdInline, tipografiar } from './math.js';
 import { SECCIONES, REFS } from '../content/index.js';
 import { TEMAS } from '../content/temario.js';
 import { EJERCICIOS } from '../content/ejercicios.js';
+import { PRUEBAS, PASADAS, pasada } from '../content/pasadas.js';
+import { GRUPOS } from '../content/memoria.js';
 
 import { vistaPortada } from './views/portada.js';
 import { vistaMateria, vistaParte } from './views/materia.js';
 import { vistaEjercicios } from './views/ejercicios.js';
+import { vistaPasadas } from './views/pasadas.js';
+import { vistaMemoria, vistaGrupo } from './views/memoria.js';
+
+/* Secciones que la versión Duna no tiene. */
+const SOLO_CLASICA = new Set(['pasadas', 'memoria']);
 
 const vista = () => document.getElementById('view');
 
@@ -53,6 +64,23 @@ function pintarLateral() {
       }).join('')}
     </div>
 
+    <div class="lat-grupo">
+      <a class="lat-titulo" href="#/pasadas"><span class="etq">03 · Pasadas</span></a>
+      ${PRUEBAS.map(pr => {
+        const n = PASADAS.filter(p => p.prueba === pr.id).length;
+        return `<a class="lat-link" href="#/pasadas/${pr.id}" data-ruta="#/pasadas/${pr.id}">
+          <span class="lat-num">${pr.sigla}</span><span>${pr.corto} · ${n} ${n === 1 ? 'problema' : 'problemas'}</span>
+        </a>`;
+      }).join('')}
+    </div>
+
+    <div class="lat-grupo">
+      <a class="lat-titulo" href="#/memoria"><span class="etq">04 · Memoria</span></a>
+      ${GRUPOS.map(g => `<a class="lat-link" href="#/memoria/${g.id}" data-ruta="#/memoria/${g.id}">
+          <span class="lat-num">${g.id}</span><span>${g.nombre} · ${g.items.length}</span>
+        </a>`).join('')}
+    </div>
+
     <div class="lat-pie">
       Traducción y notas de estudio para la I2. Lo marcado en azul no es del libro.
       <br><kbd>m</kbd> menú · <kbd>Esc</kbd> cerrar
@@ -61,16 +89,23 @@ function pintarLateral() {
 
 function marcarActiva() {
   const h = location.hash.split('?')[0] || '#/';
-  // El enlace a la versión Duna lleva al MISMO sitio: las dos usan los mismos hashes.
-  const duna = document.getElementById('dunaLink');
-  if (duna) duna.setAttribute('href', 'duna/' + h);
   const partes = h.replace(/^#\/?/, '').split('/');
+  // El enlace a la versión Duna lleva al MISMO sitio: las dos usan los mismos
+  // hashes. Salvo en las secciones que Duna no tiene: ahí, a sus campamentos.
+  const duna = document.getElementById('dunaLink');
+  if (duna) duna.setAttribute('href', 'duna/' + (SOLO_CLASICA.has(partes[0]) ? '#/ejercicios' : h));
 
   document.body.classList.toggle('en-portada', h === '#/' || h === '#');
 
   document.querySelectorAll('[data-pestana]').forEach(a => {
     a.classList.toggle('activa', a.dataset.pestana === partes[0]);
   });
+  // En un teléfono la tira de pestañas se desplaza: que la activa quede a la vista.
+  const tira = document.querySelector('.hud-pestanas');
+  const pestana = tira && tira.querySelector('a.activa');
+  if (pestana && tira.scrollWidth > tira.clientWidth) {
+    tira.scrollLeft = Math.max(0, pestana.offsetLeft - tira.offsetLeft - (tira.clientWidth - pestana.offsetWidth) / 2);
+  }
 
   // En la materia, la parte; en ejercicios, el tema del ejercicio.
   let activa = '';
@@ -79,6 +114,12 @@ function marcarActiva() {
     const e = EJERCICIOS.find(x => String(x.n) === partes[1]);
     activa = `#/ejercicios/${e ? e.tema : partes[1]}`;
   }
+  // En pasadas, la prueba (también si se está en uno de sus problemas).
+  if (partes[0] === 'pasadas' && partes[1]) {
+    const p = pasada(partes[1]);
+    activa = `#/pasadas/${p ? p.prueba : partes[1]}`;
+  }
+  if (partes[0] === 'memoria' && partes[1]) activa = `#/memoria/${partes[1]}`;
   document.querySelectorAll('.lat-link').forEach(a => {
     a.classList.toggle('activa', a.dataset.ruta === activa);
   });
@@ -111,6 +152,11 @@ router.ruta('/materia/:parte',          montar((v, a) => vistaParte(v, a.parte))
 router.ruta('/materia/:parte/:ancla',   montar((v, a) => vistaParte(v, a.parte, a.ancla)));
 router.ruta('/ejercicios',              montar((v) => vistaEjercicios(v)));
 router.ruta('/ejercicios/:n',           montar((v, a) => vistaEjercicios(v, a.n)));
+router.ruta('/pasadas',                 montar((v) => vistaPasadas(v)));
+router.ruta('/pasadas/:id',             montar((v, a) => vistaPasadas(v, a.id)));
+router.ruta('/memoria',                 montar((v) => vistaMemoria(v)));
+router.ruta('/memoria/:grupo',          montar((v, a) => vistaGrupo(v, a.grupo)));
+router.ruta('/memoria/:grupo/:ancla',   montar((v, a) => vistaGrupo(v, a.grupo, a.ancla)));
 
 /* Un enlace a un resultado, dondequiera que viva. Es lo que usan el
    contenido ([[id]]) y los chips de los ejercicios. */

@@ -1,14 +1,16 @@
 /* ============================================================
-   views/portada.js — la tapa: un póster con dos puertas
+   views/portada.js — la tapa: un póster con cuatro puertas
 
-   No es una tercera sección: no enseña nada que no esté detrás de las
-   dos puertas. Es el único sitio donde el adorno manda (planeta, texto
-   vertical, código de barras); dentro de la materia se lee.
+   No es otra sección: no enseña nada que no esté detrás de las puertas.
+   Es el único sitio donde el adorno manda (planeta, texto vertical,
+   código de barras); dentro de la materia se lee.
    ============================================================ */
 
 import { SECCIONES, PARTES, REFS } from '../../content/index.js';
 import { EJERCICIOS } from '../../content/ejercicios.js';
 import { TEMAS, CURSO } from '../../content/temario.js';
+import { PRUEBAS, PASADAS } from '../../content/pasadas.js';
+import { GRUPOS } from '../../content/memoria.js';
 import { dibujo } from './dibujos.js';
 
 export function vistaPortada(host) {
@@ -20,7 +22,7 @@ export function vistaPortada(host) {
       <div class="etq">${CURSO.sigla} · ${CURSO.nombre}</div>
       <h1 class="po-titulo">Integral</h1>
       <div class="po-destellos" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
-      <p class="po-bajada">Interrogación 2. El <b>Capítulo 2 de Stein–Shakarchi</b> en español —de las funciones simples a la inversión de Fourier— y los <b>${EJERCICIOS.length} ejercicios</b> del temario.</p>
+      <p class="po-bajada">Interrogación 2. El <b>Capítulo 2 de Stein–Shakarchi</b> en español —de las funciones simples a la inversión de Fourier—, los <b>${EJERCICIOS.length} ejercicios</b> del temario, <b>${PASADAS.length} problemas</b> de pruebas pasadas y una sección para memorizarlo todo.</p>
       <figure class="po-panel">
         ${dibujo('embudo')}
         <figcaption class="po-panel-pie"><span>Cap. 2</span><span>Integration theory</span></figcaption>
@@ -49,6 +51,18 @@ export function vistaPortada(host) {
           <span class="po-puerta-tit">Ejercicios</span>
           <span class="po-puerta-sub">Temario (I)–(${TEMAS[TEMAS.length - 1].id}) y los ${EJERCICIOS.length} ejercicios de práctica, desarrollados por partes.</span>
           <span class="po-puerta-flecha">Practicar →</span>
+        </a>
+        <a class="po-puerta" href="#/pasadas">
+          <span class="etq">03 / Pasadas</span>
+          <span class="po-puerta-tit">Pasadas</span>
+          <span class="po-puerta-sub">De ${PRUEBAS.length} pruebas de 2020 y 2021, los ${PASADAS.length} problemas que caen en esta I2, resueltos por partes.</span>
+          <span class="po-puerta-flecha">Resolver →</span>
+        </a>
+        <a class="po-puerta" href="#/memoria">
+          <span class="etq">04 / Memoria</span>
+          <span class="po-puerta-tit">Memoria</span>
+          <span class="po-puerta-sub">${EJERCICIOS.length + PASADAS.length} ejercicios en ${GRUPOS.length} grupos: formularios, cómo se relacionan y el gol de cada uno.</span>
+          <span class="po-puerta-flecha">Memorizar →</span>
         </a>
       </nav>
     </div>
