@@ -104,6 +104,10 @@ TEMAS.forEach(function (t) { ir('#/ejercicios/' + t.id, 'id="tema-' + t.id + '"'
 /* Cada ficha del temario lleva el puente a su tarjeta de gol. */
 ir('#/ejercicios', 'ej-memoria');
 var hEj = HTML.join('\n');
+function cuantas(h, s) { return h.split(s).length - 1; }
+/* Cada ficha, con su desarrollo compacto plegado. */
+if (cuantas(hEj, 'class="compacto-plegado"') !== EJERCICIOS.length)
+  fallos.push('#/ejercicios: ' + cuantas(hEj, 'class="compacto-plegado"') + ' desarrollos compactos para ' + EJERCICIOS.length + ' ejercicios');
 EJERCICIOS.forEach(function (e) {
   var g = grupoDe('ej:' + e.n);
   if (!g) fallos.push('ejercicio ' + e.n + ': no está en ningún grupo de la memoria');
@@ -112,6 +116,9 @@ EJERCICIOS.forEach(function (e) {
 
 /* Pruebas pasadas: la pantalla, cada prueba y cada problema con su desarrollo. */
 ir('#/pasadas', 'pp-resumen');
+var hPP = HTML.join('\n');
+if (cuantas(hPP, 'class="compacto-plegado"') !== PASADAS.length)
+  fallos.push('#/pasadas: ' + cuantas(hPP, 'class="compacto-plegado"') + ' desarrollos compactos para ' + PASADAS.length + ' problemas');
 PRUEBAS.forEach(function (p) { ir('#/pasadas/' + p.id, 'id="prueba-' + p.id + '"'); });
 PASADAS.forEach(function (p) {
   ir('#/pasadas/' + p.id, 'id="pp-' + p.id + '"');
@@ -129,6 +136,9 @@ GRUPOS.forEach(function (g) {
     if (h.indexOf('id="gol-' + r.replace(':', '-') + '"') === -1) fallos.push('#/memoria/' + g.id + ': falta la tarjeta de ' + r);
   });
   if (h.indexOf('me-tapar') === -1) fallos.push('#/memoria/' + g.id + ': falta el botón de tapar');
+  /* Una caja de desarrollo compacto por tarjeta, a la vista. */
+  if (cuantas(h, 'class="compacto"') !== g.items.length)
+    fallos.push('#/memoria/' + g.id + ': ' + cuantas(h, 'class="compacto"') + ' desarrollos compactos para ' + g.items.length + ' tarjetas');
   g.items.forEach(function (r) { ir('#/memoria/' + g.id + '/' + r.replace(':', '-'), 'id="gol-' + r.replace(':', '-') + '"'); });
 });
 

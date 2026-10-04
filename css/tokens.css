@@ -48,7 +48,8 @@
   --ambar:        #f09a3e;   /* brillo del planeta, énfasis secundario */
 
   /* Texto */
-  --crema:        #f1e6d2;   /* cuerpo de texto */
+  --crema:        #f1e6d2;   /* cuerpo de texto; y el papel de «la hoja» del
+                                desarrollo compacto, con tinta encima (memoria.css) */
   --crema-2:      #b8a992;   /* texto secundario */
   --crema-3:      #7d705f;   /* etiquetas apagadas, líneas */
   --tinta:        #140d08;   /* texto SOBRE naranja */

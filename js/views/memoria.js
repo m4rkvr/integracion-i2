@@ -22,6 +22,7 @@ import { EJERCICIOS } from '../../content/ejercicios.js';
 import { chipsMateria } from './bloques.js';
 import { noEncontrado, resaltar } from './comun.js';
 import { item, anclaGol, hrefGol } from './items.js';
+import { compactoHTML } from './compacto.js';
 
 const TEMAS_H = ['I', 'II', 'III', 'IV'];
 
@@ -216,6 +217,7 @@ function golHTML(ref) {
       </div>
       <div class="gol-gol"><div class="etq gol-etq">Gol</div>${md(go.gol)}</div>
       <div class="gol-ojo"><div class="etq gol-etq">Ojo</div><div class="gol-ojo-txt">${mdInline(go.ojo)}</div></div>
+      ${compactoHTML(ref)}
     </div>
     <footer class="gol-pie">
       <span class="gol-hs">${(go.h || []).map(id => herramienta(id)).filter(Boolean)

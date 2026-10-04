@@ -74,6 +74,7 @@ recoger(GOLES, 'goles');
 recoger(PARENTESCOS, 'parentescos');
 recoger(METODO, 'metodo');
 recoger(HERRAMIENTAS, 'herramientas');
+recoger(COMPACTOS, 'compactos');
 
 /* 'ej:8' o 'pp:i2-2020-p1' → el objeto, o null. */
 function itemDe(ref) {
@@ -310,6 +311,22 @@ PARENTESCOS.forEach(function (p, i) {
   (p.items || []).forEach(function (r) { if (!itemDe(r)) falla(donde + ': "' + r + '" no existe'); });
   if (!p.md) falla(donde + ': sin texto');
 });
+/* ---- desarrollos compactos: uno por ejercicio, cortos de verdad ---- */
+var MAX_COMPACTO = 1200;   // caracteres de fuente; el más largo (Ej. 1) ronda los 1060
+Object.keys(COMPACTOS).forEach(function (r) {
+  var t = COMPACTOS[r], donde = 'compacto ' + r;
+  if (!itemDe(r)) falla(donde + ': no es un ejercicio ni un problema pasado');
+  if (!t || !t.trim()) { falla(donde + ': vacío'); return; }
+  if (t.length > MAX_COMPACTO) falla(donde + ': ' + t.length + ' caracteres; el compacto es de ' + MAX_COMPACTO + ' como mucho');
+  if (t.indexOf('∎') !== -1) falla(donde + ': trae «∎», que lo pone el CSS');
+});
+EJERCICIOS.forEach(function (e) { if (!COMPACTOS['ej:' + e.n]) falla('el ejercicio ' + e.n + ' no tiene desarrollo compacto'); });
+PASADAS.forEach(function (p) {
+  var t = COMPACTOS['pp:' + p.id];
+  if (!t) { falla('la pasada ' + p.id + ' no tiene desarrollo compacto'); return; }
+  if (p.veredicto && t.indexOf('**' + p.veredicto + '.**') !== 0) falla('compacto pp:' + p.id + ': no abre con «**' + p.veredicto + '.**»');
+});
+
 /* Los gemelos de la memoria son exactamente los `gemelo` de las pruebas. */
 var gem = {};
 PARENTESCOS.forEach(function (p) {
@@ -354,6 +371,7 @@ def main():
         'content/desarrollos.js': ['DESARROLLOS'],
         'content/pasadas.js': ['PRUEBAS', 'PASADAS', 'FUERA', 'prueba', 'pasada'],
         'content/memoria.js': ['GRUPOS', 'GOLES', 'HERRAMIENTAS', 'PARENTESCOS', 'METODO'],
+        'content/compactos.js': ['COMPACTOS'],
     }, 'bundle_contenido.js')
 
     fallos = list(d['FALLOS'])

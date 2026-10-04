@@ -52,8 +52,8 @@ lleva a los campamentos de Duna.
   sobrevive a una recarga es el hash. `probar_modulos.py` lo vigila.
 - **El contenido son datos.** `content/materia/s1…s4.js` (la materia en
   bloques `p`, `def`, `thm`, `ejemplo`, `nota`, `tabla`…), `content/ejercicios.js`,
-  `content/desarrollos.js`, `content/temario.js`, `content/pasadas.js` y
-  `content/memoria.js`. Se escribe en markdown mínimo con `$…$`/`$$…$$`;
+  `content/desarrollos.js`, `content/temario.js`, `content/pasadas.js`,
+  `content/memoria.js` y `content/compactos.js`. Se escribe en markdown mínimo con `$…$`/`$$…$$`;
   `[[teo-1.13|texto]]` enlaza a un resultado, `[[ej:7|texto]]` a un ejercicio
   y `[[pp:i2-2020-p1|texto]]` a un problema de una prueba pasada (este último
   solo en el contenido que pinta la clásica).
@@ -142,6 +142,19 @@ Ejercicios lleva un pie «Repaso» hacia su tarjeta de gol (y hacia la prueba
 en que salió, si es gemelo), y cada parte de la materia lista también los
 problemas pasados que la usan.
 
+### El desarrollo compacto
+
+`content/compactos.js` trae, para cada uno de los 27 ejercicios, el
+desarrollo **como se escribe en la prueba**: riguroso pero corto, cada paso
+con su justificación y nada más (el más largo ronda los 1060 caracteres de
+fuente; la prueba de contenido corta en 1200). Lo pinta `js/views/compacto.js`
+en una caja chica que imita la hoja: papel crema cuadriculado, tinta, el
+filete azul de las notas de estudio y el «∎» al pie, que pone el CSS. Va
+**plegada** en las fichas de Ejercicios y Pasadas (primero se intenta) y **a
+la vista** al final de cada tarjeta de gol, donde «Tapar» también la
+esconde. En un «cierto o falso» abre con el veredicto, como el desarrollo
+largo. Las fórmulas que no cabían en 390 px van partidas en líneas.
+
 ### El PDF para imprimir
 
 `python3 imprimir/desarrollos.py` lee el mismo `content/` con el motor de
@@ -178,13 +191,16 @@ de Duna, más abajo:
   id que cuadra con su prueba y número, los **puntos de cada prueba suman la
   pauta**, el veredicto coincide con su desarrollo, cada ejercicio está en
   **un** grupo con su tarjeta de gol, toda herramienta del mapa existe y se
-  usa, y los gemelos de los parentescos son exactamente los `gemelo`.
+  usa, y los gemelos de los parentescos son exactamente los `gemelo`. Cada
+  ejercicio tiene su desarrollo compacto, corto de verdad y, si es un
+  «cierto o falso», con el veredicto correcto.
 - **probar_vistas.py** — arranca `js/app.js` entero contra un DOM de mentira
   y recorre **todas** las rutas (149 pantallas): nada revienta, no aparece
   `undefined`/`NaN`, no hay titulares vacíos, **todo enlace interno lleva a
   algo que existe** (en la memoria, hasta el ancla de cada tarjeta), cada
   ejercicio y cada problema pasado pinta su desarrollo, cada grupo pinta una
-  tarjeta por ejercicio y cada ficha del temario enlaza a la suya.
+  tarjeta por ejercicio y cada ficha del temario enlaza a la suya; y hay una
+  caja de desarrollo compacto por ficha y por tarjeta.
 
 Las tres se han saboteado a propósito para comprobar que fallan; las
 comprobaciones de pasadas y memoria, con diez sabotajes (puntos, veredicto,

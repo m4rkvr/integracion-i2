@@ -17,6 +17,7 @@ import { grupoDe } from '../../content/memoria.js';
 import { resaltar } from './comun.js';
 import { chipsMateria } from './bloques.js';
 import { desarrolloHTML } from './desarrollo.js';
+import { compactoPlegadoHTML } from './compacto.js';
 import { hrefGol } from './items.js';
 
 const dos = n => String(n).padStart(2, '0');
@@ -56,6 +57,7 @@ function fichaHTML(e) {
       <div class="ej-usa-chips">${chipsMateria(e.usa)}</div>
     </footer>` : ''}
     ${repasoHTML(e)}
+    ${compactoPlegadoHTML('ej:' + e.n)}
     ${desarrolloHTML(e)}
   </article>`;
 }

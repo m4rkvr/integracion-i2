@@ -15,6 +15,7 @@ import { tema } from '../../content/temario.js';
 import { grupoDe } from '../../content/memoria.js';
 import { chipsMateria } from './bloques.js';
 import { desarrolloDeHTML } from './desarrollo.js';
+import { compactoPlegadoHTML } from './compacto.js';
 import { resaltar } from './comun.js';
 import { hrefGol } from './items.js';
 
@@ -75,6 +76,7 @@ function fichaHTML(p) {
       ${g ? `<a class="chip chip-parte" href="${hrefGol('pp:' + p.id)}">Su gol · grupo ${g.id}, ${g.nombre}</a>` : ''}
       ${gem ? `<a class="chip chip-parte" href="#/ejercicios/${gem.n}">Mismo enunciado: Ejercicio ${gem.n}</a>` : ''}
     </footer>
+    ${compactoPlegadoHTML('pp:' + p.id)}
     ${desarrolloDeHTML(p.des, 'pp-' + p.id)}
   </article>`;
 }
