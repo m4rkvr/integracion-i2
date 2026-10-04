@@ -1,5 +1,5 @@
 /* ============================================================
-   views/portada.js — la tapa: un póster con cuatro puertas
+   views/portada.js — la tapa: un póster con cinco puertas
 
    No es otra sección: no enseña nada que no esté detrás de las puertas.
    Es el único sitio donde el adorno manda (planeta, texto vertical,
@@ -63,6 +63,12 @@ export function vistaPortada(host) {
           <span class="po-puerta-tit">Memoria</span>
           <span class="po-puerta-sub">${EJERCICIOS.length + PASADAS.length} ejercicios en ${GRUPOS.length} grupos: formularios, cómo se relacionan y el gol de cada uno.</span>
           <span class="po-puerta-flecha">Memorizar →</span>
+        </a>
+        <a class="po-puerta po-puerta-ancha" href="#/anki">
+          <span class="etq">05 / Anki</span>
+          <span class="po-puerta-tit">Anki</span>
+          <span class="po-puerta-sub">Un enunciado por tarjeta: ¿es un propuesto del profesor o de qué prueba? Adivina y da vuelta. Nada se guarda.</span>
+          <span class="po-puerta-flecha">Adivinar →</span>
         </a>
       </nav>
     </div>

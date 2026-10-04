@@ -14,6 +14,8 @@ retro-espacial en naranja).
 ./pruebas/probar.command     # las seis suites, en JavaScriptCore
 bash build.sh                # deja en dist/ exactamente lo que se publica
 python3 imprimir/desarrollos.py   # el PDF para imprimir (no se publica)
+python3 imprimir/memoria.py       # el PDF de la memoria: formulario y compactos (no se publica)
+python3 imprimir/formulario.py    # el formulario: los resultados por número, y para anotar (no se publica)
 ```
 
 Hay **dos versiones** del mismo contenido, con los mismos hashes (el enlace
@@ -39,9 +41,10 @@ Hace falta servirla por HTTP: con `file://` los módulos ES fallan por CORS.
 | Una prueba / un problema | `#/pasadas/ex-2020`, `#/pasadas/i2-2021-p1a` | Baja a ella o a él |
 | Memoria | `#/memoria` | Método, los 6 grupos, el mapa de relaciones, parentescos, hoja de fórmulas |
 | Un grupo | `#/memoria/B`, `#/memoria/B/pp-ex-2020-p5` | Lo que hay que tener del grupo y el gol de cada ejercicio; el ancla baja a una tarjeta |
+| Anki | `#/anki`, `#/anki/propuestos`, `#/anki/pasadas` | Un enunciado por tarjeta: ¿de dónde es? Se da vuelta y se responde |
 
-Pasadas y Memoria existen solo en la clásica: en ellas el enlace «Duna ✦»
-lleva a los campamentos de Duna.
+Pasadas, Memoria y Anki existen solo en la clásica: en ellas el enlace
+«Duna ✦» lleva a los campamentos de Duna.
 
 ## Cómo está hecho
 
@@ -142,6 +145,27 @@ Ejercicios lleva un pie «Repaso» hacia su tarjeta de gol (y hacia la prueba
 en que salió, si es gemelo), y cada parte de la materia lista también los
 problemas pasados que la usan.
 
+### El Anki
+
+`js/views/anki.js` baraja los 27 enunciados como tarjetas: al frente, solo
+el enunciado; al dorso, **de dónde es** —«Propuestos del profesor · P12»,
+«I2 2020 · P1», «Examen 2021 · P1 (a)»—, con su título, su gemelo si lo
+tiene y los enlaces a su desarrollo y a su gol. Tres mazos, con ruta propia:
+todos, los propuestos del temario y los de pruebas pasadas.
+
+Como en Anki: «La sabía» saca la tarjeta del mazo y «Otra vez» la devuelve
+tres cartas más atrás; al final, cuántas salieron a la primera y un botón
+para repasar solo las que costaron. Teclas: espacio da vuelta, ← otra vez,
+→ la sabía. **Sin memoria**: la ronda vive en el módulo mientras la pestaña
+está abierta (se puede ir a un desarrollo y volver sin perderla) y no se
+guarda nada; al recargar, el mazo se baraja desde cero.
+
+Si el gemelo dice lo mismo palabra por palabra (Ej 12 e I2 2021 · P3), el
+dorso avisa que valen las dos respuestas; si es otra redacción del mismo
+problema (Ej 8 e I2 2020 · P1; Ej 11 e I2 2020 · P2), lo nombra. La prueba de
+vistas pinta las 27 tarjetas y exige que ningún frente delate la respuesta
+(ni pruebas, ni años, ni «propuesto», ni «P3»).
+
 ### El desarrollo compacto
 
 `content/compactos.js` trae, para cada uno de los 27 ejercicios, el
@@ -168,6 +192,59 @@ desarrollo, se vuelve a generar.
 Un detalle del motor que el PDF sí nota: `osascript` lee el bundle como
 Mac Roman, así que los acentos llegan rotos («Teor√≠a»). Las pruebas solo
 comparan ASCII y no les afecta; el generador lo deshace al leer.
+
+### El PDF de la memoria
+
+`python3 imprimir/memoria.py` deja `I2_memoria.pdf` (18 páginas, también
+fuera de git y del sitio). Reusa de `desarrollos.py` el conversor, el
+preámbulo y la compilación, y de `formulario.py` el formulario entero.
+Trae dos partes:
+
+- **El formulario abreviado** —el mismo de `I2_formulario.pdf`, con su
+  leyenda—, solo que en «Úsalo en» cada ejercicio es un enlace a su
+  desarrollo, más abajo en el mismo PDF.
+- **Los 27 desarrollos compactos**, en orden: Ej 1…15 y después las pruebas
+  pasadas, como los cita «Úsalo en». De cada uno, solo el nombre, el
+  enunciado y el compacto, en una hoja cuadriculada con «∎». Cada ejercicio
+  se arma en una caja y, si cabe en una página, va entero; si no, el
+  enunciado sigue pegado a su encabezado y solo la hoja puede pasar a la
+  página siguiente.
+
+La hoja de fórmulas por grupo sigue en la web (`#/memoria`). `CITAS`
+(`memoria.js`) ya no se imprime aparte, pero alimenta «Úsalo en», y la
+prueba de contenido lo sigue cruzando con el texto de los compactos en las
+dos direcciones (`busca`): ninguna cita queda sin explicar.
+
+### El formulario
+
+`python3 imprimir/formulario.py` deja `I2_formulario.pdf` (7 páginas, fuera
+de git y del sitio), con los datos de `content/formulario.js`: los 31
+resultados numerados del capítulo, en el orden del libro, más las dos
+observaciones que más se usan (integral nula; invariancias (4)–(5)).
+
+Va **abreviado**, para ahorrar tinta al copiarlo: «$\int$ lin., ad., mon.»,
+«$f_n$ med.», «c.t.p.», y símbolos en vez de palabras (∃, ∀, ⇒, ⇔,
+$\in L^1$, $C_c$, $\mathcal R[a,b]$…), sin perder ninguna hipótesis. Los
+rótulos también: «Teo. 1.13 (TCD)», «Prop. 1.12 (colas y cont. abs.)».
+
+- **El formulario**, en dos columnas y por sección (§1–§4), con la leyenda
+  de abreviaturas arriba (`ABREVIATURAS`, que define también lin., ad. y
+  mon. con su fórmula). Cada resultado lleva su rótulo, el enunciado y
+  «Úsalo en»: los ejercicios del temario y de las pruebas pasadas que lo
+  usan. Eso se calcula de los datos (`usa` de cada ejercicio, herramientas
+  de cada desarrollo, `CITAS` de los compactos), no se escribe a mano.
+- **Para anotar**: los mismos rótulos con renglones a 9 mm, tantos como pide
+  cada enunciado escrito a mano (unos 45 símbolos por renglón), para
+  escribirlos de memoria antes de hacer los ejercicios. Los resultados sin
+  nombre llevan en gris una `pista` («Lema 1.2 — $\int f$ bien def., $f$
+  acot.»): es ayuda de estudio, no del libro.
+
+La prueba de contenido exige que estén todos los numerados, una vez cada
+uno y en orden, y que la pista esté justo donde falta el nombre. Y vigila
+la abreviatura: toda «palabra.» de un enunciado, pista o rótulo está en la
+leyenda (por eso los enunciados no llevan punto final), toda la leyenda se
+usa, y no queda escrita entera ninguna palabra que tenga abreviatura o
+símbolo («medible», «entonces», «existe», «cuando»…).
 
 ## Pruebas
 
@@ -293,9 +370,11 @@ Las tres se sabotearon a propósito y fallan cuando deben.
 ## Pendiente
 
 - **Repaso espaciado de verdad.** La memoria ya tiene tarjetas de gol con
-  «Tapar», sin guardar nada. Lo que falta es que el repaso **recuerde** qué
+  «Tapar», y el Anki repite en la misma ronda las que costaron, los dos sin
+  guardar nada. Lo que falta es que el repaso **recuerde** entre visitas qué
   tarjetas costaron, y eso choca con la promesa de que **nada se guarda**
   (`probar_modulos.py` falla con `localStorage`): o se relaja esa regla, o el
   repaso dura lo que dure la pestaña abierta.
-- **La memoria en el PDF.** `imprimir/desarrollos.py` no imprime todavía las
-  pasadas ni la hoja de fórmulas; el mismo motor serviría.
+- **Las pasadas en el PDF.** `imprimir/memoria.py` imprime el formulario y
+  los compactos; los desarrollos largos de las pruebas pasadas todavía solo
+  están en la web.

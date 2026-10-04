@@ -1,12 +1,13 @@
 /* ============================================================
    app.js — arranque, barra lateral y tabla de rutas
 
-   Cuatro secciones: la MATERIA (el Cap. 2 en español), los EJERCICIOS
+   Cinco secciones: la MATERIA (el Cap. 2 en español), los EJERCICIOS
    (temario, enunciados y desarrollos), las PASADAS (los problemas de
-   pruebas anteriores que caen en la I2, resueltos) y la MEMORIA (todos
-   los ejercicios agrupados, con formularios y tarjetas de gol). La
-   portada es la tapa. Las dos últimas solo existen en esta versión: en
-   ellas, el enlace a Duna lleva a sus campamentos.
+   pruebas anteriores que caen en la I2, resueltos), la MEMORIA (todos
+   los ejercicios agrupados, con formularios y tarjetas de gol) y el ANKI
+   (un enunciado por tarjeta: ¿de dónde es?). La portada es la tapa. Las
+   tres últimas solo existen en esta versión: en ellas, el enlace a Duna
+   lleva a sus campamentos.
 
    Como en casino-medida: rutas de hash (el servidor solo ve index.html,
    así que no hacen falta reglas de reescritura), y una ruta que no
@@ -30,9 +31,10 @@ import { vistaMateria, vistaParte } from './views/materia.js';
 import { vistaEjercicios } from './views/ejercicios.js';
 import { vistaPasadas } from './views/pasadas.js';
 import { vistaMemoria, vistaGrupo } from './views/memoria.js';
+import { vistaAnki, MAZOS } from './views/anki.js';
 
 /* Secciones que la versión Duna no tiene. */
-const SOLO_CLASICA = new Set(['pasadas', 'memoria']);
+const SOLO_CLASICA = new Set(['pasadas', 'memoria', 'anki']);
 
 const vista = () => document.getElementById('view');
 
@@ -81,6 +83,13 @@ function pintarLateral() {
         </a>`).join('')}
     </div>
 
+    <div class="lat-grupo">
+      <a class="lat-titulo" href="#/anki"><span class="etq">05 · Anki</span></a>
+      ${MAZOS.map(m => `<a class="lat-link" href="${m.ruta}" data-ruta="${m.ruta}">
+          <span class="lat-num">${m.refs.length}</span><span>${m.nombre}</span>
+        </a>`).join('')}
+    </div>
+
     <div class="lat-pie">
       Traducción y notas de estudio para la I2. Lo marcado en azul no es del libro.
       <br><kbd>m</kbd> menú · <kbd>Esc</kbd> cerrar
@@ -120,6 +129,8 @@ function marcarActiva() {
     activa = `#/pasadas/${p ? p.prueba : partes[1]}`;
   }
   if (partes[0] === 'memoria' && partes[1]) activa = `#/memoria/${partes[1]}`;
+  // En el Anki, el mazo; #/anki es el de todos.
+  if (partes[0] === 'anki') activa = partes[1] && partes[1] !== 'todos' ? `#/anki/${partes[1]}` : '#/anki';
   document.querySelectorAll('.lat-link').forEach(a => {
     a.classList.toggle('activa', a.dataset.ruta === activa);
   });
@@ -157,6 +168,8 @@ router.ruta('/pasadas/:id',             montar((v, a) => vistaPasadas(v, a.id)))
 router.ruta('/memoria',                 montar((v) => vistaMemoria(v)));
 router.ruta('/memoria/:grupo',          montar((v, a) => vistaGrupo(v, a.grupo)));
 router.ruta('/memoria/:grupo/:ancla',   montar((v, a) => vistaGrupo(v, a.grupo, a.ancla)));
+router.ruta('/anki',                    montar((v) => vistaAnki(v)));
+router.ruta('/anki/:mazo',              montar((v, a) => vistaAnki(v, a.mazo)));
 
 /* Un enlace a un resultado, dondequiera que viva. Es lo que usan el
    contenido ([[id]]) y los chips de los ejercicios. */

@@ -15,6 +15,10 @@
    Un ejercicio se nombra con una referencia: 'ej:8' (temario) o
    'pp:i2-2020-p1' (prueba pasada). Cada uno está en UN grupo; los
    parecidos con otros grupos van en PARENTESCOS y en `parentesco`.
+
+   Cada fórmula del formulario lleva `en`: los ejercicios cuyo desarrollo
+   compacto la usa. CITAS, al final, da el enunciado corto de lo que citan
+   esos compactos. Los dos alimentan el PDF (imprimir/memoria.py).
    ============================================================ */
 
 const r = String.raw;
@@ -74,22 +78,22 @@ export const GRUPOS = [
       r`Decidir la serie: geométrica $\sum2^{k\alpha}$ o serie $p$, $\sum k^{-a}$.`
     ],
     formulas: [
-      { nombre: 'Dilatar mide',
+      { nombre: 'Dilatar mide', en: ['ej:2', 'ej:3', 'pp:i2-2021-p2', 'pp:ex-2020-p1a'],
         tex: r`$$\begin{gathered}m(\delta E) = \delta^d\,m(E)\\ A_k = 2^kA_0\ \Rightarrow\ m(A_k) = 2^{kd}\,m(A_0)\end{gathered}$$`,
         cuando: r`Siempre que haya anillos. No es un cambio de variables: es una propiedad de la medida (Cap. 1).` },
-      { nombre: 'Series de no negativas', ref: 'cor-1.10',
+      { nombre: 'Series de no negativas', en: ['ej:2', 'ej:3', 'ej:7', 'ej:9', 'pp:i2-2021-p2', 'pp:ex-2020-p1a'], ref: 'cor-1.10',
         tex: r`$$\int\sum_ka_k = \sum_k\int a_k\qquad(a_k\ge0)$$`,
         cuando: r`Para pasar de la cota por pedazos a una serie.` },
-      { nombre: 'Comparación en un anillo',
+      { nombre: 'Comparación en un anillo', en: ['ej:3', 'pp:i2-2021-p2', 'pp:ex-2020-p1a'],
         tex: r`$$\begin{gathered}2^k\le|x|<2^{k+1}\ \Rightarrow\ c_p\,2^{-kp}\le|x|^{-p}\le C_p\,2^{-kp}\\ c_p = \min(1,2^{-p}),\quad C_p = \max(1,2^{-p})\end{gathered}$$`,
         cuando: r`Para acotar potencias de $|x|$ por constantes en cada anillo; vale para cualquier signo de $p$.` },
-      { nombre: r`Geométrica y serie $p$`,
+      { nombre: r`Geométrica y serie $p$`, en: ['ej:2', 'ej:3', 'pp:i2-2021-p2', 'pp:ex-2020-p1a'],
         tex: r`$$\begin{gathered}\sum_{k\ge0}2^{k\alpha}<\infty\iff\alpha<0\\ \sum_{k\ge1}k^{-a}<\infty\iff a>1\end{gathered}$$`,
         cuando: r`El veredicto final. Con logaritmos aparece la serie $p$.` },
-      { nombre: r`Potencias de $|x|$`, ref: 'ej-potencias',
+      { nombre: r`Potencias de $|x|$`, en: ['ej:2', 'ej:3', 'pp:ex-2020-p1a'], ref: 'ej-potencias',
         tex: r`$$\begin{gathered}|x|^{-a}\chi_{\{|x|\le1\}}\in L^1\iff a<d\\ |x|^{-b}\chi_{\{|x|>1\}}\in L^1\iff b>d\end{gathered}$$`,
         cuando: r`Atajo por comparación: cerca de $0$ manda el exponente local; en el infinito, el de la cola.` },
-      { nombre: 'Criterio diádico de nivel',
+      { nombre: 'Criterio diádico de nivel', en: ['ej:2'],
         tex: r`$$\begin{gathered}\int f\le\sum_{k\in\Z}2^k\,m(\{f>2^k\})\\ \int f\ge\frac12\sum_{k\in\Z}2^k\,m(\{f>2^k\})\end{gathered}$$`,
         cuando: r`Si $f\ge0$, finita c.t.p., viene dada por sus conjuntos de nivel ([[ej:2|Ejercicio 2]]).` }
     ],
@@ -120,22 +124,22 @@ export const GRUPOS = [
       r`Aplicar el teorema. Si da solo una desigualdad, buscar la otra con lo que sobra: restar de un total, o truncar.`
     ],
     formulas: [
-      { nombre: 'TCD', ref: 'teo-1.13',
+      { nombre: 'TCD', en: ['ej:4', 'ej:6', 'pp:i2-2021-p1a', 'pp:ex-2020-p1a'], ref: 'teo-1.13',
         tex: r`$$\begin{gathered}f_n\to f\ \text{c.t.p.},\quad|f_n|\le g\in L^1\\ \Rightarrow\ \int|f_n - f|\to0\end{gathered}$$`,
         cuando: r`Hay **una sola** $g$ integrable por encima de todas las $|f_n|$.` },
-      { nombre: 'TCM', ref: 'cor-1.9',
+      { nombre: 'TCM', en: ['pp:i2-2021-p1a', 'pp:i2-2021-p1b'], ref: 'cor-1.9',
         tex: r`$$\begin{gathered}0\le f_n\nearrow f\ \Rightarrow\ \int f_n\to\int f\\ (\text{aunque sea }\infty)\end{gathered}$$`,
         cuando: r`Sucesiones crecientes de no negativas. Hacia abajo, se aplica a $f_1 - f_n$.` },
-      { nombre: 'Fatou', ref: 'lema-1.7',
+      { nombre: 'Fatou', en: ['ej:6', 'pp:ex-2020-p5'], ref: 'lema-1.7',
         tex: r`$$f_n\ge0,\ f_n\to f\ \text{c.t.p.}\ \Rightarrow\ \int f\le\liminf_n\int f_n$$`,
         cuando: r`Siempre que $f_n\ge0$: da la mitad de abajo.` },
-      { nombre: r`Integrar en $[0,n]$`, ref: 'teo-1.5',
+      { nombre: r`Integrar en $[0,n]$`, en: ['pp:i2-2021-p1a'], ref: 'teo-1.5',
         tex: r`$$\begin{gathered}\int_{[0,\infty)}g = \lim_n\int_0^ng(x)\,dx\\ (g\ge0\ \text{continua})\end{gathered}$$`,
         cuando: r`Para ver que una dominante como $e^{-x}$ es integrable: TCM con $g\chi_{[0,n]}$ y Riemann en $[0,n]$.` },
-      { nombre: 'Restar un límite',
+      { nombre: 'Restar un límite', en: ['pp:ex-2020-p5'],
         tex: r`$$\begin{gathered}a_n\to a\in\R\\ \Rightarrow\ \limsup_n(a_n - b_n) = a - \liminf_nb_n\end{gathered}$$`,
         cuando: r`Para sacar la mitad de arriba de Fatou aplicado al complemento.` },
-      { nombre: 'Truncar a la altura de una dominante',
+      { nombre: 'Truncar a la altura de una dominante', en: ['ej:6'],
         tex: r`$$\begin{gathered}|f_n - f|\le\min\big(|f_n - f|,\,G\big) + |g_n - g|\\ G = g + |f|\end{gathered}$$`,
         cuando: r`Cuando la dominante se mueve, $|f_n|\le g_n$ ([[ej:6|Ejercicio 6]]).` }
     ],
@@ -165,22 +169,22 @@ export const GRUPOS = [
       r`Para probar que no hay dominante: una dominante cumple $g\ge\sup_nf_n$ c.t.p., y $\int\sup_nf_n = \infty$ (acotarla por abajo en intervalos disjuntos).`
     ],
     formulas: [
-      { nombre: 'La masa que se escapa', ref: 'ej-fuga',
+      { nombre: 'La masa que se escapa', en: ['pp:i2-2021-p1c', 'pp:ex-2020-p1b', 'ej:5'], ref: 'ej-fuga',
         tex: r`$$\begin{gathered}f_n = n\chi_{(0,1/n)}\to0\ \text{en todo punto}\\ \int f_n = 1\ \text{para todo }n\end{gathered}$$`,
         cuando: r`El contraejemplo por defecto; en $(0,\infty)$ sirve también $\chi_{[n,n+1]}$.` },
-      { nombre: 'Integral de una simple', ref: 'def-integral-simple',
+      { nombre: 'Integral de una simple', en: ['pp:i2-2021-p1c', 'pp:ex-2020-p1b', 'ej:7', 'ej:10'], ref: 'def-integral-simple',
         tex: r`$$\int c\,\chi_E = c\,m(E)$$`,
         cuando: r`Para calcular las integrales de los contraejemplos.` },
-      { nombre: 'La menor dominante',
+      { nombre: 'La menor dominante', en: ['ej:7'],
         tex: r`$$\begin{gathered}f_n\le g\ \text{c.t.p. para todo }n\\ \iff\ \sup_nf_n\le g\ \text{c.t.p.}\end{gathered}$$`,
         cuando: r`Hay dominante integrable si y solo si $\sup_nf_n$ es integrable.` },
-      { nombre: 'Una serie que diverge',
+      { nombre: 'Una serie que diverge', en: ['ej:7'],
         tex: r`$$\sum_{n\ge2}\frac1{n\log n} = \infty$$`,
         cuando: r`Criterio de la integral: $\int_2^N\frac{dt}{t\log t} = \log\log N - \log\log2$ ([[ej:7|Ejercicio 7]]).` },
-      { nombre: 'Polinomio contra exponencial',
+      { nombre: 'Polinomio contra exponencial', en: ['ej:4'],
         tex: r`$$\begin{gathered}0\le r<1\ \Rightarrow\ n^2r^n\to0\\ \int_0^1n^2x(1-x)^n\,dx = \frac{n^2}{(n+1)(n+2)}\to1\end{gathered}$$`,
         cuando: r`El pico continuo del [[ej:4|Ejercicio 4]] (a).` },
-      { nombre: 'Principio de las subsucesiones',
+      { nombre: 'Principio de las subsucesiones', en: ['ej:4'],
         tex: r`$$\begin{gathered}I_n\to0\\ \iff\\ \text{cada subsucesión tiene una subsucesión}\to0\end{gathered}$$`,
         cuando: r`Cuando falta la convergencia c.t.p. de la sucesión entera ([[ej:4|Ejercicio 4]] (b)).` }
     ],
@@ -209,19 +213,19 @@ export const GRUPOS = [
       r`Para una flecha que no vale, su contraejemplo: la masa que se escapa o la máquina de escribir.`
     ],
     formulas: [
-      { nombre: 'Chebyshev',
+      { nombre: 'Chebyshev', en: ['ej:5'],
         tex: r`$$m(\{|h|>\varepsilon\})\le\frac1\varepsilon\int|h|$$`,
         cuando: r`$L^1$ ⇒ en medida, con $h = f_k - f$. Sale de $\varepsilon\chi_{\{|h|>\varepsilon\}}\le|h|$.` },
-      { nombre: 'Subsucesión c.t.p.', ref: 'cor-2.3',
+      { nombre: 'Subsucesión c.t.p.', en: ['pp:ex-2021-p1b', 'ej:6'], ref: 'cor-2.3',
         tex: r`$$\begin{gathered}\norm{f_n - f}_{L^1}\to0\\ \Rightarrow\ f_{n_k}\to f\ \text{c.t.p. para alguna subsucesión}\end{gathered}$$`,
         cuando: r`Siempre que de $L^1$ haya que bajar a puntos.` },
-      { nombre: 'Egorov (Cap. 1)',
+      { nombre: 'Egorov (Cap. 1)', en: ['pp:ex-2021-p1b'],
         tex: r`$$\begin{gathered}m(E)<\infty,\quad h_k\to h\ \text{c.t.p. en }E\\ \Rightarrow\ \text{uniforme en un cerrado }A_\eta\subset E\\ \text{con }m(E\setminus A_\eta)\le\eta\end{gathered}$$`,
         cuando: r`De c.t.p. a casi uniforme; $\eta>0$ es cualquiera.` },
-      { nombre: 'La máquina de escribir',
+      { nombre: 'La máquina de escribir', en: ['ej:10'],
         tex: r`$$\begin{gathered}f_n = \chi_{Q_n},\quad m(Q_n)\to0\\ x\in Q_n\ \text{para infinitos }n\end{gathered}$$`,
         cuando: r`$L^1$ (y en medida) **sin** convergencia en ningún punto ([[ej:10|Ejercicio 10]]).` },
-      { nombre: 'Unicidad del límite en medida',
+      { nombre: 'Unicidad del límite en medida', en: ['ej:5'],
         tex: r`$$\begin{gathered}\{|f - g|>2\varepsilon\}\subset\\ \{|f_k - f|>\varepsilon\}\cup\{|f_k - g|>\varepsilon\}\end{gathered}$$`,
         cuando: r`Para ver que un candidato a límite en $L^1$ tiene que ser el límite en medida.` }
     ],
@@ -252,22 +256,22 @@ export const GRUPOS = [
       r`Concluir: el $\limsup$ es $\le(C + 1)\varepsilon$ para todo $\varepsilon$.`
     ],
     formulas: [
-      { nombre: 'Densidad', ref: 'teo-2.4',
+      { nombre: 'Densidad', en: ['ej:8', 'pp:i2-2020-p1'], ref: 'teo-2.4',
         tex: r`$$\begin{gathered}\norm{f - g}_{L^1}<\varepsilon\\ \text{con }g\text{ continua de soporte compacto}\\ (\text{o escalonada, o simple})\end{gathered}$$`,
         cuando: r`El primer tramo del puente.` },
-      { nombre: 'Invariancias', ref: 'obs-invariancia',
+      { nombre: 'Invariancias', en: ['ej:8', 'pp:i2-2020-p1', 'ej:13', 'ej:15'], ref: 'obs-invariancia',
         tex: r`$$\begin{gathered}\int f(x - h)\,dx = \int f\\ \delta^d\int f(\delta x)\,dx = \int f\end{gathered}$$`,
         cuando: r`El precio del tercer tramo: trasladar cuesta $1$; dilatar cuesta $\delta^{-d}$.` },
-      { nombre: 'Continuidad de las traslaciones', ref: 'prop-2.5',
+      { nombre: 'Continuidad de las traslaciones', en: ['ej:15'], ref: 'prop-2.5',
         tex: r`$$\begin{gathered}\norm{f_h - f}_{L^1}\to0\quad(h\to0)\\ f_h(x) = f(x - h)\end{gathered}$$`,
         cuando: r`Es el modelo del argumento, y una herramienta directa en Riemann–Lebesgue.` },
-      { nombre: 'Precio de dilatar',
+      { nombre: 'Precio de dilatar', en: ['ej:8', 'pp:i2-2020-p1'],
         tex: r`$$\begin{gathered}\norm{f(\delta\,\cdot) - g(\delta\,\cdot)}_{L^1} = \delta^{-d}\norm{f - g}_{L^1}\\ \le2^d\norm{f - g}_{L^1}\quad\Big(\delta\ge\frac12\Big)\end{gathered}$$`,
         cuando: r`[[ej:8|Ejercicio 8]] y [[pp:i2-2020-p1|I2 2020, P1]].` },
-      { nombre: 'Medio período',
+      { nombre: 'Medio período', en: ['ej:15'],
         tex: r`$$\begin{gathered}\xi' = \frac{\xi}{2|\xi|^2}\ \Rightarrow\ e^{2\pi i\xi'\cdot\xi} = -1\\ |\hat f(\xi)|\le\frac12\norm{f - f_{\xi'}}_{L^1}\end{gathered}$$`,
         cuando: r`El lema de Riemann–Lebesgue ([[ej:15|Ejercicio 15]]).` },
-      { nombre: 'Rampas',
+      { nombre: 'Rampas', en: ['ej:1'],
         tex: r`$$0\le\int_I(g - \psi)\le4M(n - 1)\,\delta$$`,
         cuando: r`Volver continua una escalonada por encima, pagando poca área ([[ej:1|Ejercicio 1]]): $n - 1$ rampas de ancho $2\delta$ y salto $\le2M$.` }
     ],
@@ -298,22 +302,22 @@ export const GRUPOS = [
       r`Con conjuntos: $m(E) = \int m(E^y)\,dy$ (Corolario 3.3).`
     ],
     formulas: [
-      { nombre: 'Tonelli', ref: 'teo-3.2',
+      { nombre: 'Tonelli', en: ['ej:12', 'ej:14', 'pp:i2-2021-p3'], ref: 'teo-3.2',
         tex: r`$$\begin{gathered}F\ge0\ \text{medible}\ \Rightarrow\\ \int F = \int\Big(\int F(x,y)\,dx\Big)dy\quad\text{en }[0,\infty]\end{gathered}$$`,
         cuando: r`Siempre primero, con $|F|$: decide si $F$ es integrable.` },
-      { nombre: 'Fubini', ref: 'teo-3.1',
+      { nombre: 'Fubini', en: ['ej:11', 'ej:12', 'pp:i2-2020-p2', 'pp:i2-2021-p3'], ref: 'teo-3.1',
         tex: r`$$\begin{gathered}F\in L^1\ \Rightarrow\ F^y\in L^1\ \text{para c.t.p. }y\\ \int F = \int\Big(\int F(x,y)\,dx\Big)dy\end{gathered}$$`,
         cuando: r`Después de Tonelli: para iterar $F$ con signo, o para elegir un corte bueno.` },
-      { nombre: 'Medida por cortes', ref: 'cor-3.3',
+      { nombre: 'Medida por cortes', en: ['ej:13'], ref: 'cor-3.3',
         tex: r`$$m(E) = \int_{\R^{d_2}}m(E^y)\,dy$$`,
         cuando: r`Conjuntos; cizallas y transformaciones lineales.` },
-      { nombre: 'Productos de conjuntos', ref: 'prop-3.6',
+      { nombre: 'Productos de conjuntos', en: ['ej:14', 'pp:ex-2021-p1a'], ref: 'prop-3.6',
         tex: r`$$\begin{gathered}m(E_1\times E_2) = m(E_1)\,m(E_2)\\ m_*(E_1\times E_2)\le m_*(E_1)\,m_*(E_2)\end{gathered}$$`,
         cuando: r`La igualdad para medibles (Prop. 3.6), la desigualdad para cualesquiera (Lema 3.5). Con un factor nulo, el producto es nulo.` },
-      { nombre: 'Funciones de una variable', ref: 'cor-3.7',
+      { nombre: 'Funciones de una variable', en: ['ej:11', 'ej:12', 'ej:14', 'pp:i2-2021-p3'], ref: 'cor-3.7',
         tex: r`$$\begin{gathered}f\ \text{medible en }\R^{d_1}\ \Rightarrow\\ F(x,y) = f(x)\ \text{medible en }\R^{d_1}\times\R^{d_2}\end{gathered}$$`,
         cuando: r`El paso «medible» de casi todos los ejercicios del grupo.` },
-      { nombre: 'Un número como integral', ref: 'cor-3.8',
+      { nombre: 'Un número como integral', en: ['ej:14'], ref: 'cor-3.8',
         tex: r`$$\begin{gathered}a = \int_0^\infty\chi_{\{t<a\}}\,dt\\ \int f = \int_0^\infty m(\{f>t\})\,dt\end{gathered}$$`,
         cuando: r`Escribir un número como integral y cambiar el orden ([[ej:14|Ejercicio 14]]).` }
     ],
@@ -646,7 +650,7 @@ export const GOLES = {
       r`Fubini con $F$.`
     ],
     jugada: [
-      r`Cambiar $f$ y $g$ en nulos para que sean finitas (Prop. 3.6: el cambio es nulo en el producto).`,
+      r`$f(x)$ y $g(y)$ son medibles (Cor. 3.7) y reales: $F = f(x)g(y)$ también.`,
       r`$\int|F| = \norm f\,\norm g$.`,
       r`Iterar $F$: el corte es $F^y = g(y)f$.`
     ],
@@ -769,6 +773,62 @@ export const PARENTESCOS = [
     md: r`Medida de productos y de cortes: un factor nulo anula el producto; una cizalla traslada los cortes.` },
   { tipo: 'primos', items: ['ej:9', 'ej:7'],
     md: r`Picos: en el 9, alturas que crecen con área sumable (es integrable); en el 7, una envolvente de área infinita (no hay dominante).` }
+];
+
+/* Lo que citan los desarrollos compactos (content/compactos.js), con un
+   enunciado corto: así el PDF de la memoria se lee sin la materia al lado.
+   `ref` es el resultado del Cap. 2 (su etiqueta sale de la materia); si no
+   es del capítulo va `nombre`. `en` son los compactos que lo citan y
+   `busca`, el texto que delata la cita: la prueba de contenido exige que
+   cada compacto de `en` lo contenga y que ninguno más lo contenga. */
+export const CITAS = [
+  { ref: 'teo-1.5', busca: ['Teo. 1.5'], en: ['ej:1', 'ej:4', 'pp:i2-2021-p1a'],
+    md: r`Si $f$ es Riemann integrable en $[a,b]$, es medible y su integral de Lebesgue es la de Riemann.` },
+  { ref: 'teo-1.4', busca: ['TCA'], en: ['pp:i2-2020-p1'],
+    md: r`$|f_n|\le M$, todas soportadas en un mismo $E$ con $m(E)<\infty$, y $f_n\to f$ c.t.p. $\Rightarrow\int|f_n - f|\to0$.` },
+  { ref: 'lema-1.7', busca: ['Fatou'], en: ['ej:6', 'pp:ex-2020-p5'],
+    md: r`$f_n\ge0$ medibles y $f_n\to f$ c.t.p. $\Rightarrow\int f\le\liminf_n\int f_n$.` },
+  { ref: 'cor-1.9', busca: ['TCM'], en: ['pp:i2-2021-p1a', 'pp:i2-2021-p1b'],
+    md: r`$0\le f_n\nearrow f$ $\Rightarrow\int f_n\to\int f$, aunque sea $\infty$.` },
+  { ref: 'cor-1.10', busca: ['Cor. 1.10'], en: ['ej:2', 'ej:3', 'ej:7', 'ej:9', 'pp:i2-2021-p2', 'pp:ex-2020-p1a'],
+    md: r`Si $a_k\ge0$ son medibles, $\int\sum_ka_k = \sum_k\int a_k$.` },
+  { ref: 'teo-1.13', busca: ['TCD'], en: ['ej:4', 'ej:6', 'pp:i2-2021-p1a', 'pp:ex-2020-p1a'],
+    md: r`$f_n\to f$ c.t.p. y $|f_n|\le g$ con $g$ integrable $\Rightarrow\int|f_n - f|\to0$.` },
+  { ref: 'cor-2.3', busca: ['Cor. 2.3'], en: ['ej:6', 'pp:ex-2021-p1b'],
+    md: r`Si $f_n\to f$ en $L^1$, una subsucesión converge a $f$ c.t.p.` },
+  { ref: 'teo-2.4', busca: ['Teo. 2.4'], en: ['ej:8', 'pp:i2-2020-p1'],
+    md: r`Las simples, las escalonadas y las continuas de soporte compacto son densas en $L^1(\R^d)$.` },
+  { ref: 'obs-invariancia', busca: ['(4)', '(5)', 'invariancia por traslación'], en: ['ej:8', 'ej:13', 'ej:15', 'pp:i2-2020-p1'],
+    md: r`(4) $\int f(x - h)\,dx = \int f$; (5) $\delta^d\int f(\delta x)\,dx = \int f$ si $\delta>0$, e $\int f(-x)\,dx = \int f$.` },
+  { ref: 'prop-2.5', busca: ['Prop. 2.5'], en: ['ej:15'],
+    md: r`Si $f\in L^1(\R^d)$, $\norm{f(\cdot - h) - f}_{L^1}\to0$ cuando $h\to0$.` },
+  { ref: 'teo-3.1', busca: ['Fubini'], en: ['ej:11', 'ej:12', 'pp:i2-2020-p2', 'pp:i2-2021-p3'],
+    md: r`Si $F$ es integrable en $\R^{d_1}\times\R^{d_2}$, para c.t.p. $y$ el corte $F^y$ es integrable, $y\mapsto\int F^y$ es integrable e $\int\big(\int F(x,y)\,dx\big)dy = \int F$.` },
+  { ref: 'teo-3.2', busca: ['Tonelli'], en: ['ej:12', 'ej:14', 'pp:i2-2021-p3'],
+    md: r`Si $F\ge0$ es medible, para c.t.p. $y$ el corte es medible, $y\mapsto\int F^y$ es medible e $\int\big(\int F(x,y)\,dx\big)dy = \int F$ en $[0,\infty]$.` },
+  { ref: 'cor-3.3', busca: ['Cor. 3.3'], en: ['ej:13'],
+    md: r`Si $E$ es medible en el producto, para c.t.p. $y$ el corte $E^y$ es medible y $m(E) = \int m(E^y)\,dy$.` },
+  { ref: 'lema-3.5', busca: ['Lema 3.5'], en: ['pp:ex-2021-p1a'],
+    md: r`$m_*(E_1\times E_2)\le m_*(E_1)\,m_*(E_2)$; si un factor tiene medida exterior $0$, el producto también.` },
+  { ref: 'prop-3.6', busca: ['Prop. 3.6'], en: ['ej:14'],
+    md: r`Si $E_1$ y $E_2$ son medibles, $E_1\times E_2$ es medible y $m(E_1\times E_2) = m(E_1)\,m(E_2)$.` },
+  { ref: 'cor-3.7', busca: ['Cor. 3.7'], en: ['ej:11', 'ej:12', 'ej:14', 'pp:i2-2021-p3'],
+    md: r`Si $f$ es medible en $\R^{d_1}$, $(x,y)\mapsto f(x)$ es medible en $\R^{d_1}\times\R^{d_2}$.` },
+  /* De antes del capítulo, o del cálculo. */
+  { nombre: 'Egorov (Cap. 1, Teo. 4.4)', busca: ['Egorov'], en: ['pp:ex-2021-p1b'],
+    md: r`Si $m(E)<\infty$ y $f_k\to f$ c.t.p. en $E$, para cada $\eta>0$ hay un cerrado $A_\eta\subset E$ con $m(E\setminus A_\eta)\le\eta$ y $f_k\to f$ uniformemente en $A_\eta$.` },
+  { nombre: 'Conjuntos nulos (Cap. 1)', busca: ['medida exterior $0$ es medible'], en: ['pp:ex-2021-p1a'],
+    md: r`Todo conjunto de medida exterior $0$ es medible.` },
+  { nombre: 'Dilataciones (Cap. 1)', busca: ['2^{kd}m(A_0)', 'v_d', 'Ej. 7 del Cap. 1'], en: ['ej:2', 'ej:3', 'ej:13', 'pp:i2-2021-p2', 'pp:ex-2020-p1a'],
+    md: r`$m(\delta E) = \delta^dm(E)$ para $\delta>0$ (así $m(2^kA_0) = 2^{kd}m(A_0)$, y la bola de radio $r$ mide $v_dr^d$); con $\Delta = \operatorname{diag}(\delta_1,\dots,\delta_d)$, $m(\Delta E) = |\delta_1\cdots\delta_d|\,m(E)$ (Ej. 7).` },
+  { nombre: 'Continuidad uniforme', busca: ['uniformemente continua', 'continuidad uniforme'], en: ['ej:8', 'ej:9'],
+    md: r`Una continua en un compacto (o de soporte compacto) es uniformemente continua: un mismo $\delta$ sirve en todos los puntos.` },
+  { nombre: 'Bolzano–Weierstrass', busca: ['Bolzano'], en: ['ej:4'],
+    md: r`Toda sucesión acotada de números reales tiene una subsucesión convergente.` },
+  { nombre: 'Criterio de la integral', busca: ['criterio de la integral'], en: ['ej:7'],
+    md: r`Si $\varphi\ge0$ es decreciente, $\sum_n\varphi(n)<\infty\iff\int^\infty\varphi<\infty$; así $\sum_n\frac1{n\log n} = \infty$.` },
+  { nombre: 'Chebyshev', busca: [r`\chi_{\{|h|>\varepsilon\}}`], en: ['ej:5'],
+    md: r`$m(\{|h|>\varepsilon\})\le\frac1\varepsilon\int|h|$, porque $\varepsilon\chi_{\{|h|>\varepsilon\}}\le|h|$.` }
 ];
 
 export function grupo(id) {

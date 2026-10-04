@@ -12,11 +12,13 @@ De cada pantalla se comprueba:
   3. que no deja titulares vacíos — md() devuelve '' cuando le llega un campo
      que no existe, así que la errata no deja rastro, deja un hueco;
   4. que TODO enlace interno (#/ref/…, #/materia/…, #/ejercicios/…,
-     #/pasadas/…, #/memoria/…) lleva a algo que existe — en la memoria,
-     hasta el ancla de cada tarjeta de gol;
+     #/pasadas/…, #/memoria/…, #/anki/…) lleva a algo que existe — en la
+     memoria, hasta el ancla de cada tarjeta de gol;
   5. que cada ruta pinta lo que tiene que pintar (una marca por pantalla),
      cada ejercicio y cada problema pasado, su desarrollo, y cada grupo de
-     la memoria, una tarjeta de gol por ejercicio.
+     la memoria, una tarjeta de gol por ejercicio;
+  6. que cada mazo del Anki trae sus tarjetas, y que cada tarjeta se pinta
+     sin delatar la respuesta en el frente.
 
     python3 pruebas/probar_vistas.py
 """
@@ -51,6 +53,9 @@ function revisarEnlaces(nombre, html) {
       if (!ejercicio(c[1]) && !tema(c[1])) fallos.push(nombre + ': enlace a ejercicio/tema inexistente #/' + m[1]);
     } else if (c[0] === 'pasadas') {
       if (c.length > 1 && !prueba(c[1]) && !pasada(c[1])) fallos.push(nombre + ': enlace a prueba/problema inexistente #/' + m[1]);
+    } else if (c[0] === 'anki') {
+      if (c.length > 1 && !MAZOS.some(function (m) { return m.id === c[1]; }))
+        fallos.push(nombre + ': enlace a un mazo inexistente #/' + m[1]);
     } else if (c[0] === 'memoria') {
       if (c.length === 1) continue;
       var g = grupo(c[1]);
@@ -142,6 +147,26 @@ GRUPOS.forEach(function (g) {
   g.items.forEach(function (r) { ir('#/memoria/' + g.id + '/' + r.replace(':', '-'), 'id="gol-' + r.replace(':', '-') + '"'); });
 });
 
+/* Anki: cada mazo con sus tarjetas; cada tarjeta, sin la respuesta al frente. */
+var nAnki = { todos: EJERCICIOS.length + PASADAS.length, propuestos: EJERCICIOS.length, pasadas: PASADAS.length };
+MAZOS.forEach(function (m) {
+  if (m.refs.length !== nAnki[m.id]) fallos.push('anki: el mazo ' + m.id + ' trae ' + m.refs.length + ' tarjetas, no ' + nAnki[m.id]);
+  ir(m.ruta, 'anki-carta');
+  if (HTML.join('\n').indexOf('Quedan\u00a0' + m.refs.length + ' ') === -1) fallos.push(m.ruta + ': no empieza con las ' + m.refs.length + ' tarjetas del mazo');
+});
+ir('#/anki/todos', 'anki-carta');
+ir('#/anki/no-existe', 'vacio');
+MAZOS[0].refs.forEach(function (r) {
+  var h = cartaHTML(r);
+  revisar('anki ' + r, h, 'anki-num');
+  var frente = h.split('anki-dorso')[0];
+  var delata = frente.match(/\b(I2|Examen|Interrogaci\S*|20(?:20|21)|[Pp]ropuest\S*|P\d+)\b/);
+  if (delata) fallos.push('anki ' + r + ': el frente delata la respuesta ("' + delata[0] + '")');
+});
+/* Los gemelos: Ej 12 e I2·21 P3 dicen lo mismo palabra por palabra; Ej 11 e I2·20 P2, no. */
+if (cartaHTML('ej:12').indexOf('palabra por palabra') === -1) fallos.push('anki ej:12: no avisa que I2 2021 · P3 es el mismo enunciado');
+if (cartaHTML('ej:11').indexOf('otra redacción') === -1) fallos.push('anki ej:11: no avisa que I2 2020 · P2 es su gemelo');
+
 /* Redirecciones y rutas que no existen */
 ir('#/memoria/Z', 'vacio');
 ir('#/pasadas/no-existe', 'pp-resumen');
@@ -162,6 +187,7 @@ def main():
         'content/temario.js': ['TEMAS', 'tema'],
         'content/pasadas.js': ['PRUEBAS', 'PASADAS', 'prueba', 'pasada'],
         'content/memoria.js': ['GRUPOS', 'grupo', 'grupoDe'],
+        'js/views/anki.js': ['MAZOS', 'cartaHTML'],
     }, 'bundle_vistas.js')
     print(f"vistas: {d['pintadas']} pantallas pintadas")
     for f in d['FALLOS']:

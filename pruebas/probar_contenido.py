@@ -46,6 +46,7 @@ overline underline nearrow searrow triangle tag quad qquad in notin cdot
 begin end cases log cos sin exp setminus mid colon prod partial approx
 Phi uparrow downarrow ell mapsto pm prec
 iff Rightarrow rho theta gamma sqrt arctan Psi equiv longrightarrow not sim
+exists forall therefore leftrightarrow
 '''.split())
 MACROS_PROPIAS = {'R', 'N', 'Q', 'Z', 'C', 'abs', 'norm', 'Rd'}
 
@@ -75,6 +76,9 @@ recoger(PARENTESCOS, 'parentescos');
 recoger(METODO, 'metodo');
 recoger(HERRAMIENTAS, 'herramientas');
 recoger(COMPACTOS, 'compactos');
+recoger(CITAS, 'citas');
+recoger(FORMULARIO, 'formulario');
+recoger(ABREVIATURAS, 'abreviaturas');
 
 /* 'ej:8' o 'pp:i2-2020-p1' → el objeto, o null. */
 function itemDe(ref) {
@@ -327,6 +331,116 @@ PASADAS.forEach(function (p) {
   if (p.veredicto && t.indexOf('**' + p.veredicto + '.**') !== 0) falla('compacto pp:' + p.id + ': no abre con «**' + p.veredicto + '.**»');
 });
 
+/* ---- anotaciones de la hoja de fórmulas (las usa el PDF) ---- */
+var enFormula = {};
+GRUPOS.forEach(function (g) {
+  (g.formulas || []).forEach(function (f, i) {
+    var donde = 'grupo ' + g.id + ', fórmula ' + i;
+    if (!f.en || !f.en.length) falla(donde + ': sin "en" (los compactos que la usan)');
+    (f.en || []).forEach(function (r) {
+      if (!itemDe(r)) falla(donde + ': "en" apunta a "' + r + '", que no existe');
+      enFormula[r] = 1;
+    });
+  });
+});
+EJERCICIOS.forEach(function (e) { if (!enFormula['ej:' + e.n]) falla('el ejercicio ' + e.n + ' no usa ninguna fórmula de la hoja'); });
+PASADAS.forEach(function (p) { if (!enFormula['pp:' + p.id]) falla('la pasada ' + p.id + ' no usa ninguna fórmula de la hoja'); });
+
+/* ---- lo que citan los compactos: la lista y los textos cuadran en las dos direcciones ---- */
+CITAS.forEach(function (c, i) {
+  var donde = 'cita ' + (c.ref || c.nombre || i);
+  if (c.ref && !REFS.has(c.ref)) falla(donde + ': ref "' + c.ref + '" no existe');
+  if (!c.ref && !c.nombre) falla(donde + ': ni "ref" ni "nombre"');
+  if (!c.md) falla(donde + ': sin enunciado');
+  if (!c.busca || !c.busca.length) { falla(donde + ': sin "busca"'); return; }
+  if (!c.en || !c.en.length) falla(donde + ': no la cita nadie');
+  var cita = function (t) { return c.busca.some(function (b) { return t.indexOf(b) !== -1; }); };
+  (c.en || []).forEach(function (r) {
+    if (!COMPACTOS[r]) falla(donde + ': "' + r + '" no tiene compacto');
+    else if (!cita(COMPACTOS[r])) falla(donde + ': el compacto ' + r + ' no la cita (busca ' + c.busca.join(' / ') + ')');
+  });
+  Object.keys(COMPACTOS).forEach(function (r) {
+    if ((c.en || []).indexOf(r) === -1 && cita(COMPACTOS[r])) falla(donde + ': el compacto ' + r + ' la cita y no está en "en"');
+  });
+});
+
+/* ---- el formulario: todos los numerados del capítulo, una vez cada uno, en orden ---- */
+var enForm = {}, ordenForm = [];
+/* El nombre que lleva su rótulo: el abreviado, o la sigla, o el de la materia. */
+function nombreDe(x) {
+  var e = REFS.get(x.ref), b = e ? e.bloque : {};
+  return x.nombre || b.sigla || b.nombre || '';
+}
+FORMULARIO.forEach(function (x, i) {
+  var donde = 'formulario[' + i + ']';
+  var e = REFS.get(x.ref);
+  if (!e) { falla(donde + ': ref "' + x.ref + '" no existe'); return; }
+  if (e.bloque.t !== 'thm') falla(donde + ': "' + x.ref + '" no es un resultado');
+  else if (!e.bloque.num && e.bloque.kind !== 'observacion') falla(donde + ': "' + x.ref + '" no tiene número');
+  if (enForm[x.ref]) falla(donde + ': "' + x.ref + '" repetido');
+  enForm[x.ref] = 1;
+  if (!x.md) falla(donde + ': sin enunciado');
+  if (!ESPECIES[e.bloque.kind]) falla(donde + ': la clase "' + e.bloque.kind + '" no tiene abreviatura en ESPECIES');
+  // La pista suple al nombre en la versión para anotar: va donde no lo hay, y solo ahí.
+  if (!nombreDe(x) && !x.pista) falla(donde + ': "' + x.ref + '" no tiene nombre: le falta la pista');
+  if (nombreDe(x) && x.pista) falla(donde + ': "' + x.ref + '" ya tiene nombre: sobra la pista');
+  if (e.bloque.num) ordenForm.push(e.bloque.kind + ' ' + e.bloque.num);
+});
+CANON.forEach(function (c) { if (ordenForm.indexOf(c) === -1) falla('el formulario no trae ' + c); });
+if (ordenForm.join('|') !== CANON.join('|')) falla('el formulario no sigue el orden del libro');
+
+/* ---- el formulario va abreviado: toda «palabra.» está en la leyenda, la
+   leyenda se usa entera y no queda una palabra que tenga abreviatura ----
+   Fuera de las fórmulas. Lo no ASCII cuenta como letra: osascript lee el
+   bundle como Mac Roman y una «ó» llega como dos caracteres raros. */
+var LETRA = 'A-Za-z\\u0080-\\uFFFF';
+var leyenda = {}, buscas = [];
+ABREVIATURAS.forEach(function (a, i) {
+  if (!a.abr || !a.dice) falla('abreviaturas[' + i + ']: falta "abr" o "dice"');
+  else if (a.abr.charAt(0) === '$') {
+    if (!a.busca || !a.busca.length) falla('abreviaturas[' + i + ']: un símbolo necesita "busca"');
+    (a.busca || []).forEach(function (b) { buscas.push(b); });
+  } else a.abr.split(', ').forEach(function (t) { leyenda[t] = 0; });
+});
+var escritos = [];   // lo que el PDF escribe: enunciados, pistas, nombres y clases
+FORMULARIO.forEach(function (x, i) {
+  if (!REFS.get(x.ref)) return;
+  [['md', x.md], ['pista', x.pista], ['nombre', nombreDe(x)]].forEach(function (c) {
+    if (c[1]) escritos.push({ s: c[1], donde: 'formulario[' + i + '] (' + x.ref + ').' + c[0] });
+  });
+});
+Object.keys(ESPECIES).forEach(function (k) { escritos.push({ s: ESPECIES[k], donde: 'especies.' + k }); });
+var PROHIBIDAS = ['lineal', 'linealidad', 'aditiva', 'aditividad', 'monótona', 'monotonía',
+  'medible', 'medibles', 'acotada', 'acotadas', 'soporte', 'soportada', 'soportadas',
+  'continua', 'continuas', 'continuidad', 'absoluta', 'definida', 'independiente',
+  'representación', 'propiedades', 'producto', 'escalonadas', 'subsucesión', 'traslación',
+  'traslaciones', 'dilatación', 'reflexión', 'integrable', 'integrables', 'entonces',
+  'existe', 'existen', 'para todo', 'cuando', 'casi', 'teorema', 'proposición',
+  'corolario', 'observación'];
+var palabraAbr = new RegExp('(^|[^' + LETRA + '.])((?:[' + LETRA + ']+\\.)+)', 'g');
+escritos.forEach(function (t) {
+  var texto = t.s.replace(/\$[^$]*\$/g, ' '), m;
+  palabraAbr.lastIndex = 0;
+  while ((m = palabraAbr.exec(texto))) {
+    if (!(m[2] in leyenda)) falla(t.donde + ': "' + m[2] + '" no está en la leyenda (¿o sobra un punto final?)');
+    else leyenda[m[2]]++;
+  }
+  PROHIBIDAS.forEach(function (w) {
+    if (new RegExp('(^|[^' + LETRA + '])' + w + '(?![' + LETRA + '])', 'i').test(texto))
+      falla(t.donde + ': dice "' + w + '", que va abreviado o con símbolo');
+  });
+});
+Object.keys(leyenda).forEach(function (t) {
+  // Las siglas sin punto (TCA…) no las ve la búsqueda de «palabra.»: se buscan sueltas.
+  if (t.slice(-1) !== '.') leyenda[t] = escritos.some(function (e) {
+    return new RegExp('(^|[^' + LETRA + '])' + t + '(?![' + LETRA + '])').test(e.s);
+  }) ? 1 : 0;
+  if (!leyenda[t]) falla('leyenda: "' + t + '" no se usa en el formulario');
+});
+buscas.forEach(function (b) {
+  if (!escritos.some(function (e) { return e.s.indexOf(b) !== -1; })) falla('leyenda: "' + b + '" no se usa en el formulario');
+});
+
 /* Los gemelos de la memoria son exactamente los `gemelo` de las pruebas. */
 var gem = {};
 PARENTESCOS.forEach(function (p) {
@@ -370,8 +484,9 @@ def main():
         'content/temario.js': ['TEMAS', 'tema'],
         'content/desarrollos.js': ['DESARROLLOS'],
         'content/pasadas.js': ['PRUEBAS', 'PASADAS', 'FUERA', 'prueba', 'pasada'],
-        'content/memoria.js': ['GRUPOS', 'GOLES', 'HERRAMIENTAS', 'PARENTESCOS', 'METODO'],
+        'content/memoria.js': ['GRUPOS', 'GOLES', 'HERRAMIENTAS', 'PARENTESCOS', 'METODO', 'CITAS'],
         'content/compactos.js': ['COMPACTOS'],
+        'content/formulario.js': ['FORMULARIO', 'ESPECIES', 'ABREVIATURAS'],
     }, 'bundle_contenido.js')
 
     fallos = list(d['FALLOS'])

@@ -26,7 +26,7 @@ export const COMPACTOS = {
 
 **($\le$)** Si $g\in C(I)$ y $g\ge f$, en cada subintervalo $\sup f\le\sup g$, así que $U(f,P)\le U(g,P)$ para toda partición $P$ y $\overline{\int_I}f\le\overline{\int_I}g = \int_Ig$ ($g$ continua es Riemann integrable; Teo. 1.5). Tomando ínfimo en $g$: $\overline{\int_I}f\le J$.
 
-**($\ge$)** Dado $\varepsilon>0$, sea $P = \{x_0<\dots<x_n\}$ con $U(f,P)<\overline{\int_I}f + \frac\varepsilon2$ y $M_i = \sup_{[x_{i-1},x_i]}f$. Sea $\psi = M_i$ en $(x_{i-1},x_i)$, $\psi(x_i) = c_i := \max(M_i,M_{i+1})$, $\psi(a) = M_1$, $\psi(b) = M_n$: $\psi\ge f$ e $\int_I\psi = U(f,P)$. Con $0<\delta<\frac12\min_i(x_i - x_{i-1})$, sea $g = \psi$ fuera de $\bigcup_{i<n}(x_i - \delta,x_i + \delta)$, lineal de $M_i$ a $c_i$ en $[x_i - \delta,x_i]$ y de $c_i$ a $M_{i+1}$ en $[x_i,x_i + \delta]$. Entonces $g$ es continua, $g\ge\psi\ge f$ y $\int_I(g - \psi)\le4M(n - 1)\delta<\frac\varepsilon2$ si $\delta$ es chico. Luego $J\le\int_Ig<\overline{\int_I}f + \varepsilon$ para todo $\varepsilon$.`,
+**($\ge$)** Dado $\varepsilon>0$, sea $P = \{x_0<\dots<x_n\}$ con $U(f,P)<\overline{\int_I}f + \frac\varepsilon2$ y $M_i = \sup_{[x_{i-1},x_i]}f$. Sea $\psi = M_i$ en $(x_{i-1},x_i)$, $\psi(x_i) = c_i := \max(M_i,M_{i+1})$, $\psi(a) = M_1$, $\psi(b) = M_n$: $\psi\ge f$ e $\int_I\psi = U(f,P)$. Con $0<\delta<\frac12\min_i(x_i - x_{i-1})$, sea $g = \psi$ fuera de $\bigcup_{0<i<n}(x_i - \delta,x_i + \delta)$, lineal de $M_i$ a $c_i$ en $[x_i - \delta,x_i]$ y de $c_i$ a $M_{i+1}$ en $[x_i,x_i + \delta]$. Entonces $g$ es continua, $g\ge\psi\ge f$ y $\int_I(g - \psi)\le4M(n - 1)\delta<\frac\varepsilon2$ si $\delta$ es chico. Luego $J\le\int_Ig<\overline{\int_I}f + \varepsilon$ para todo $\varepsilon$.`,
 
   'ej:2': r`Sea $f\ge0$ medible y finita c.t.p. Los $F_k = f^{-1}\big((2^k,2^{k+1}]\big)$ son medibles, disjuntos y $\bigcup_kF_k = \{0<f<\infty\}$, que difiere de $\{f>0\}$ en un nulo. C.t.p.
 $$\sum_k2^k\chi_{F_k}\le f\le2\sum_k2^k\chi_{F_k},$$
@@ -53,7 +53,7 @@ No se puede intercambiar el límite con la integral.
 $$m(\{|f_k - f|>\varepsilon\})\le\frac{\norm{f_k - f}_{L^1}}\varepsilon\to0,$$
 es decir, $f_k\to f$ en medida.
 
-El recíproco es **falso**: $f_k = k\chi_{(0,1/k)}$ cumple $m(\{|f_k|>\varepsilon\})\le\frac1k\to0$, pero $\norm{f_k}_{L^1} = 1$ para todo $k$. Y no converge en $L^1$ a ninguna $g$: lo haría también en medida, y como $\{|g|>2\varepsilon\}\subset\{|f_k - g|>\varepsilon\}\cup\{|f_k|>\varepsilon\}$, sería $g = 0$ c.t.p., contradicción.`,
+El recíproco es **falso**: $f_k = k\chi_{(0,1/k)}$ cumple $m(\{|f_k|>\varepsilon\})\le\frac1k\to0$, pero $\norm{f_k}_{L^1} = 1$ para todo $k$. Y no converge en $L^1$ a ninguna $g$: lo haría también en medida, y como $\{|g|>2\varepsilon\}\subset\{|f_k - g|>\varepsilon\}\cup\{|f_k|>\varepsilon\}$, sería $g = 0$ c.t.p. y $\norm{f_k} = \norm{f_k - g}\to0$, contradicción.`,
 
   'ej:6': r`$f$ es medible (límite c.t.p. de medibles) y $g\ge0$ c.t.p. (una subsucesión de las $g_n\ge0$ converge a $g$ c.t.p.; Cor. 2.3). Por Fatou, $\int|f|\le\liminf\int|f_n|\le\liminf\int g_n = \int g<\infty$, pues $|\int g_n - \int g|\le\norm{g_n - g}\to0$. Sea $G = g + |f|\in L^1$ y $\varphi_n = \min(|f_n - f|,G)$. Si $|f_n - f|>G$,
 $$\begin{gathered}|f_n - f| - G\le|f_n| + |f| - g - |f|\\ = |f_n| - g\le g_n - g,\end{gathered}$$
@@ -67,7 +67,7 @@ $$\begin{gathered}\int_{[0,1]}F\ge\sum_{n\ge2}\frac n{\log n}\cdot\frac1{n(n+1)}
 
   'ej:8': r`Sea $\varepsilon>0$ y $g$ continua, nula fuera de $B_R$, con $\norm{f - g}<\varepsilon$ (Teo. 2.4). Por (5), $\norm{f(\delta\,\cdot) - g(\delta\,\cdot)} = \delta^{-d}\norm{f - g}\le2^d\varepsilon$ si $\delta\ge\frac12$. Para $\frac12\le\delta\le2$, $g(\delta x) - g(x) = 0$ si $|x|\ge2R$; y como $g$ es uniformemente continua, dado $\eta>0$ hay $\rho>0$ con $|g(\delta x) - g(x)|<\eta$ si $|x|\le2R$ y $2R|\delta - 1|<\rho$. Entonces $\norm{g(\delta\,\cdot) - g}\le\eta\,m(B_{2R})$ y
 $$\norm{f(\delta\,\cdot) - f}\le2^d\varepsilon + \eta\,m(B_{2R}) + \varepsilon.$$
-Luego $\limsup_{\delta\to1}\norm{f(\delta\,\cdot) - f}\le(2^d + 1)\varepsilon$ para todo $\varepsilon>0$: el límite es $0$.`,
+Como $\eta>0$ es arbitrario, $\limsup_{\delta\to1}\norm{f(\delta\,\cdot) - f}\le(2^d + 1)\varepsilon$ para todo $\varepsilon>0$: el límite es $0$.`,
 
   'ej:9': r`**(a)** Para $n\ge2$ sea $T_n(x) = n\max(0,1 - n^3|x - n|)$: continua, de altura $n$, nula fuera de $[n - n^{-3},n + n^{-3}]$ (intervalos disjuntos) y con $\int T_n = n^{-2}$. Sea $f = \frac1{1+x^2} + \sum_{n\ge2}T_n$: es $>0$, continua (en cada acotado es una suma finita) y, por el Cor. 1.10, $\int f = \pi + \sum_{n\ge2}n^{-2}<\infty$. Como $f(n)\ge n$, $\limsup_{x\to\infty}f(x) = \infty$.
 
@@ -80,16 +80,16 @@ Dado $x\in\R^d$, para cada $k\ge|x|_\infty$ algún cubo de $\mathcal Q_k$ contie
   'ej:11': r`Extendiendo $f$ por $0$, $(x,y)\mapsto f(x)$ y $(x,y)\mapsto f(y)$ son medibles (Cor. 3.7) y finitas, así que $h(x,y) = |f(x) - f(y)|$ es medible. Como $h\in L^1([0,1]^2)$, por Fubini el corte $x\mapsto h(x,y)$ es integrable en $[0,1]$ para c.t.p. $y\in[0,1]$; ese conjunto tiene medida $1$, y se elige $y_0$ en él. Como $f$ es finita,
 $$\begin{gathered}\int_0^1|f(x)|\,dx\le\int_0^1|f(x) - f(y_0)|\,dx\\ + |f(y_0)|<\infty.\end{gathered}$$`,
 
-  'ej:12': r`$f$ y $g$ son finitas c.t.p.; cambiándolas en nulos $N_1,N_2$ se suponen finitas, y $F(x,y) = f(x)g(y)$ solo cambia en $(N_1\times\R^{d_2})\cup(\R^{d_1}\times N_2)$, nulo por la Prop. 3.6. Por el Cor. 3.7, $f(x)$ y $g(y)$ son medibles en $\R^{d_1}\times\R^{d_2}$, y su producto $F$ también. Por Tonelli,
+  'ej:12': r`Por el Cor. 3.7, $f(x)$ y $g(y)$ son medibles en $\R^{d_1}\times\R^{d_2}$; toman valores reales, así que su producto $F(x,y) = f(x)g(y)$ también. Por Tonelli,
 $$\begin{gathered}\int|F| = \int_{\R^{d_2}}|g(y)|\Big(\int_{\R^{d_1}}|f(x)|\,dx\Big)dy\\ = \norm f_{L^1}\norm g_{L^1}<\infty,\end{gathered}$$
 así que $F\in L^1$, y por Fubini $\int F = \int_{\R^{d_2}}g(y)\big(\int_{\R^{d_1}}f\big)dy = \int f\int g$.`,
 
   'ej:13': r`**(a)** $L^{-1}(x,y) = (x - ay,y)$, así que $(L(E))^y = E^y + ay$. Como $L(E)$ es medible, por el Cor. 3.3 y la invariancia por traslación,
 $$\begin{gathered}m(L(E)) = \int m(E^y + ay)\,dy\\ = \int m(E^y)\,dy = m(E).\end{gathered}$$
 
-**(b)** Igual con cortes verticales para $(x,y)\mapsto(x,y + bx)$. Si $L = \begin{pmatrix}\alpha&\beta\\\gamma&\delta\end{pmatrix}$ con $\alpha\neq0$,
+**(b)** Igual con cortes verticales para $(x,y)\mapsto(x,y + bx)$. Sea $L = \begin{pmatrix}\alpha&\beta\\\gamma&\delta\end{pmatrix}$ con $\det L\neq0$. Si $\alpha\neq0$,
 $$\begin{gathered}L = \begin{pmatrix}1&0\\\gamma/\alpha&1\end{pmatrix}\begin{pmatrix}\alpha&0\\0&\det L/\alpha\end{pmatrix}\\ \cdot\begin{pmatrix}1&\beta/\alpha\\0&1\end{pmatrix};\end{gathered}$$
-si $\alpha = 0$, se factoriza $L' = \begin{pmatrix}1&1\\0&1\end{pmatrix}L$, cuya entrada $(1,1)$ es $\gamma\neq0$, y $L = \begin{pmatrix}1&-1\\0&1\end{pmatrix}L'$. Las cizallas preservan $m$ y la diagonal la multiplica por $|\det L|$ (Ej. 7 del Cap. 1; las reflexiones preservan $m$): $m(L(E)) = |\det L|\,m(E)$. Si $\det L = 0$, $L(E)$ cabe en una recta $M(\R\times\{0\})$ con $M$ invertible, de medida $|\det M|\cdot0 = 0$.`,
+si $\alpha = 0$, es $\gamma\neq0$ (pues $\det L = -\beta\gamma$): se factoriza $L' = \begin{pmatrix}1&1\\0&1\end{pmatrix}L$, cuya entrada $(1,1)$ es $\gamma$, y $L = \begin{pmatrix}1&-1\\0&1\end{pmatrix}L'$. Las cizallas preservan $m$ y la diagonal la multiplica por $|\det L|$ (Ej. 7 del Cap. 1; las reflexiones preservan $m$): $m(L(E)) = |\det L|\,m(E)$. Si $\det L = 0$, $L(E)$ cabe en una recta $M(\R\times\{0\})$ con $M$ invertible, de medida $|\det M|\cdot0 = 0$.`,
 
   'ej:14': r`Sea
 $$\begin{gathered}A = \{(x,t,s)\in\R^d\times[0,\infty)^2 :\\ f(x)>t,\ g(x)>s\}.\end{gathered}$$
